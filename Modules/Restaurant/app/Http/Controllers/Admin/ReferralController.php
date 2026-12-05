@@ -14,8 +14,8 @@ use Modules\Restaurant\Models\Company;
 use Modules\Restaurant\Models\EarningTransaction;
 use Modules\Restaurant\Models\Setting;
 use Modules\Restaurant\Models\WithdrawalRequest;
-use Modules\Restaurant\Support\Billing;
-use Modules\Restaurant\Support\ReferralEarnings;
+use App\Billing\Billing;
+use App\Billing\ReferralEarnings;
 use Modules\Restaurant\Support\RestaurantSignup;
 use Modules\Restaurant\Support\Tenancy;
 
@@ -141,7 +141,7 @@ class ReferralController extends Controller
             . "After paying: php artisan referrals:withdrawals --paid={$withdrawal->id} --reference=<transaction id>";
 
         Log::info($text);
-        if ($to = config('restaurant.billing.payout_notify_email')) {
+        if ($to = config('billing.payout_notify_email')) {
             try {
                 Mail::raw($text, fn ($m) => $m->to($to)->subject("Withdrawal request #{$withdrawal->id} — {$company->name}"));
             } catch (\Throwable $e) {

@@ -26,7 +26,7 @@
     </div>
 </div>
 
-<div class="page-title mb-4"><h2>Staff</h2><p>People who can use the shop back office. New staff set their own password from the invite email.</p></div>
+<div class="page-title mb-4"><h2>Staff</h2><p>People who can use the shop back office. New staff set their own password from the invite email.</p>@include('shop::partials.plan-usage', ['key' => 'staff'])</div>
 
 <div class="row g-4">
     <div class="col-lg-4">

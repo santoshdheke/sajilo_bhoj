@@ -19,6 +19,7 @@ use Modules\Shop\Models\ProductPrice;
 use Modules\Shop\Models\ProductTag;
 use Modules\Shop\Support\ProductOptions;
 use Modules\Shop\Support\ShopTenancy;
+use Modules\Shop\Support\ShopPlanLimits;
 
 /**
  * Products (multiple_pasal's admin ProductController): details, category + sub-category,
@@ -54,6 +55,10 @@ class ProductController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if (! ShopPlanLimits::canAdd(ShopTenancy::company(), 'products')) {
+            return back()->withInput()->with('error', ShopPlanLimits::message(ShopTenancy::company(), 'products'));
+        }
+
         $data = $this->validated($request);
 
         $product = DB::connection('shop')->transaction(function () use ($request, $data) {

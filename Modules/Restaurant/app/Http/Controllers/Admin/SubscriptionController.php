@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use Modules\Restaurant\Models\Plan;
 use Modules\Restaurant\Models\TopupPayment;
 use Modules\Restaurant\Models\WalletTransaction;
-use Modules\Restaurant\Support\Billing;
-use Modules\Restaurant\Support\Payments\Esewa;
-use Modules\Restaurant\Support\Payments\Khalti;
-use Modules\Restaurant\Support\Payments\Topups;
+use App\Billing\Billing;
+use App\Billing\Payments\Esewa;
+use App\Billing\Payments\Khalti;
+use App\Billing\Payments\Topups;
 use Modules\Restaurant\Support\Tenancy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,8 +75,8 @@ class SubscriptionController extends Controller
                 : WalletTransaction::latest('id')->limit(5)->get(),
             'showAll'      => request()->boolean('all'),
             'gateways'     => Topups::available(),
-            'min'          => config('restaurant.billing.min_topup'),
-            'max'          => config('restaurant.billing.max_topup'),
+            'min'          => config('billing.min_topup'),
+            'max'          => config('billing.max_topup'),
         ]);
     }
 
@@ -84,7 +84,7 @@ class SubscriptionController extends Controller
     public function storeTopup(Request $request)
     {
         $data = $request->validate([
-            'amount'  => ['required', 'numeric', 'min:' . config('restaurant.billing.min_topup'), 'max:' . config('restaurant.billing.max_topup')],
+            'amount'  => ['required', 'numeric', 'min:' . config('billing.min_topup'), 'max:' . config('billing.max_topup')],
             'gateway' => ['required', 'in:' . implode(',', array_keys(Topups::available()) ?: ['none'])],
         ], ['gateway.required' => 'Choose Khalti or eSewa.', 'gateway.in' => 'Choose Khalti or eSewa.']);
 
@@ -93,7 +93,7 @@ class SubscriptionController extends Controller
 
         if ($payment->gateway === 'esewa') {
             return view('restaurant::admin.theme_one.subscription.esewa-redirect', [
-                'action' => config('restaurant.billing.esewa.form_url'),
+                'action' => config('billing.esewa.form_url'),
                 'fields' => Esewa::formFields($payment,
                     route('admin.subscription.topup.esewa.success'),
                     route('admin.subscription.topup.esewa.failure', ['ref' => $payment->reference])),

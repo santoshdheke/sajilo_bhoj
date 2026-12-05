@@ -14,8 +14,6 @@ use Illuminate\Routing\Router;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
-use Modules\Restaurant\Console\Commands\ReferralWithdrawals;
-use Modules\Restaurant\Console\Commands\SettleBilling;
 use Modules\Restaurant\Http\Controllers\Admin\SettingController;
 use Modules\Restaurant\Http\Middleware\EnsureUserHasPermission;
 use Modules\Restaurant\Http\Middleware\ResolveTenant;
@@ -45,8 +43,6 @@ class RestaurantServiceProvider extends ModuleServiceProvider
      * @var string[]
      */
     protected array $commands = [
-        SettleBilling::class,
-        ReferralWithdrawals::class,
     ];
 
     /**
@@ -88,7 +84,7 @@ class RestaurantServiceProvider extends ModuleServiceProvider
      */
     protected function configureSchedules(Schedule $schedule): void
     {
-        $schedule->command('billing:settle')->hourly()->withoutOverlapping();
+        // billing:settle (all company types) is scheduled in routes/console.php.
     }
 
     private function registerMiddleware(): void

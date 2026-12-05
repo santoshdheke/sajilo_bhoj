@@ -17,7 +17,7 @@ class EnsureWebsiteEnabled
     public function handle(Request $request, Closure $next): Response
     {
         $company = Tenancy::company();
-        $sub     = $company && $request->routeIs('frontend.*') ? \Modules\Restaurant\Support\Billing::settleSoon($company) : null;
+        $sub     = $company && $request->routeIs('frontend.*') ? \App\Billing\Billing::settleSoon($company) : null;
         $plan    = $sub?->plan;
 
         // Not in the plan, or the subscription ran out of balance: the website is paused.

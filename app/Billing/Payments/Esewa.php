@@ -1,8 +1,8 @@
 <?php
 
-namespace Modules\Restaurant\Support\Payments;
+namespace App\Billing\Payments;
 
-use Modules\Restaurant\Models\TopupPayment;
+use App\Models\Billing\TopupPayment;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -14,7 +14,7 @@ class Esewa
 {
     public static function configured(): bool
     {
-        return config('restaurant.billing.esewa.product_code') && config('restaurant.billing.esewa.secret_key');
+        return config('billing.esewa.product_code') && config('billing.esewa.secret_key');
     }
 
     /** Fields for the auto-submitting form that sends the person to eSewa. */
@@ -25,7 +25,7 @@ class Esewa
             'tax_amount'              => '0',
             'total_amount'            => self::money($payment->amount),
             'transaction_uuid'        => $payment->reference,
-            'product_code'            => config('restaurant.billing.esewa.product_code'),
+            'product_code'            => config('billing.esewa.product_code'),
             'product_service_charge'  => '0',
             'product_delivery_charge' => '0',
             'success_url'             => $successUrl,
@@ -51,8 +51,8 @@ class Esewa
     /** eSewa's own record of the transaction (status COMPLETE when paid). */
     public static function status(TopupPayment $payment): array
     {
-        return Http::timeout(20)->acceptJson()->get(config('restaurant.billing.esewa.status_url'), [
-            'product_code'     => config('restaurant.billing.esewa.product_code'),
+        return Http::timeout(20)->acceptJson()->get(config('billing.esewa.status_url'), [
+            'product_code'     => config('billing.esewa.product_code'),
             'total_amount'     => self::money($payment->amount),
             'transaction_uuid' => $payment->reference,
         ])->json() ?? [];
@@ -62,7 +62,7 @@ class Esewa
     {
         $message = collect(explode(',', $names))->map(fn ($n) => $n . '=' . ($fields[$n] ?? ''))->implode(',');
 
-        return base64_encode(hash_hmac('sha256', $message, config('restaurant.billing.esewa.secret_key'), true));
+        return base64_encode(hash_hmac('sha256', $message, config('billing.esewa.secret_key'), true));
     }
 
     /** eSewa compares amounts as text: send whole rupees without decimals, otherwise 2 decimals. */

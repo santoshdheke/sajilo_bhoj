@@ -12,6 +12,8 @@ use Modules\Shop\Models\Customer;
 use Modules\Shop\Models\CustomerTransaction;
 use Modules\Shop\Models\Order;
 use Modules\Shop\Support\Money;
+use Modules\Shop\Support\ShopPlanLimits;
+use Modules\Shop\Support\ShopTenancy;
 
 /** Customers and their credit (udhar) account: credit sales, payments received. */
 class CustomerController extends Controller
@@ -30,6 +32,10 @@ class CustomerController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if (! ShopPlanLimits::canAdd(ShopTenancy::company(), 'customers')) {
+            return back()->withInput()->with('error', ShopPlanLimits::message(ShopTenancy::company(), 'customers'));
+        }
+
         Customer::create($this->validated($request));
 
         return back()->with('success', 'Customer added.');
@@ -67,6 +73,10 @@ class CustomerController extends Controller
     /** Add a customer from the POS screen without leaving it. */
     public function quickStore(Request $request): JsonResponse
     {
+        if (! ShopPlanLimits::canAdd(ShopTenancy::company(), 'customers')) {
+            return response()->json(['message' => ShopPlanLimits::message(ShopTenancy::company(), 'customers')], 422);
+        }
+
         $data = $request->validate([
             'first_name'   => 'required|string|max:100',
             'last_name'    => 'nullable|string|max:100',

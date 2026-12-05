@@ -2,19 +2,14 @@
 
 namespace Modules\Restaurant\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Billing\Plan as BasePlan;
+use App\Models\Company as BaseCompany;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Plan extends Model
+/** Restaurant plans only (company_type "restaurant"); features are admin sections (Role::PERMISSIONS keys). */
+class Plan extends BasePlan
 {
-    protected $connection = 'mysql';
-
-    protected $fillable = [
-        'name', 'slug', 'icon', 'color', 'monthly_price', 'trial_days',
-        'item_limit', 'staff_limit', 'customer_limit', 'features',
-        'sort_order', 'is_active',
-    ];
-
     /** Sections every plan has: you always need a dashboard, your staff and your website settings. */
     public const CORE = ['dashboard.view', 'users.manage', 'settings.manage'];
 
@@ -24,27 +19,20 @@ class Plan extends Model
     /** Plan features that aren't admin sections (key => label on the plan card). */
     public const EXTRA_FEATURES = ['website' => 'Restaurant website, online ordering & QR menu'];
 
-    protected $casts = [
-        'monthly_price' => 'decimal:2',
-        'is_active'     => 'boolean',
-        'features'      => 'array',
-    ];
+    protected static function booted(): void
+    {
+        static::addGlobalScope('restaurant', fn (Builder $q) => $q->where($q->qualifyColumn('company_type'), BaseCompany::TYPE_RESTAURANT));
+        static::creating(fn (self $plan) => $plan->company_type ??= BaseCompany::TYPE_RESTAURANT);
+    }
 
     /** Does this plan unlock an admin section (a Role::PERMISSIONS key)? */
     public function hasFeature(string $feature): bool
     {
-        return $this->features === null
-            || in_array($feature, self::CORE, true)
-            || in_array($feature, $this->features, true);
+        return in_array($feature, self::CORE, true) || parent::hasFeature($feature);
     }
 
     public function subscriptions(): HasMany
     {
-        return $this->hasMany(Subscription::class);
-    }
-
-    public function hourlyRate(): float
-    {
-        return round(((float) $this->monthly_price) / (30 * 24), 4);
+        return $this->hasMany(Subscription::class, 'plan_id');
     }
 }

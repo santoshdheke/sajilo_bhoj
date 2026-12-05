@@ -37,7 +37,13 @@ Route::post('/logout', [CustomerAuthController::class, 'logout'])
 
 Route::middleware('auth:customer')->group(function () {
     Route::get('/account', [CustomerAccountController::class, 'index'])->name('frontend.account.index');
+    Route::get('/account/orders', [CustomerAccountController::class, 'orders'])->name('frontend.account.orders');
     Route::get('/account/orders/{order}', [CustomerAccountController::class, 'show'])->name('frontend.account.order');
+    Route::get('/account/bookings', [CustomerAccountController::class, 'bookings'])->name('frontend.account.bookings');
+    Route::get('/account/profile', [CustomerAccountController::class, 'profile'])->name('frontend.account.profile');
+    Route::put('/account/profile', [CustomerAccountController::class, 'updateProfile'])->name('frontend.account.profile.update');
+    Route::get('/account/password', [CustomerAccountController::class, 'password'])->name('frontend.account.password');
+    Route::put('/account/password', [CustomerAccountController::class, 'updatePassword'])->middleware('throttle:6,1')->name('frontend.account.password.update');
 });
 
 Route::get('/admin/login', [AuthController::class, 'showLoginForm'])->name('admin.auth.show_login_form');

@@ -4,21 +4,17 @@ namespace Modules\Shop\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Domain;
-use App\Support\Databases;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Modules\Shop\Mail\ShopOtpMail;
 use Modules\Shop\Models\Company;
-use Modules\Shop\Models\ShopSetting;
-use Modules\Shop\Models\User;
-use Modules\Shop\Support\DefaultCatalog;
+use Modules\Shop\Support\ShopSignup;
 
 /**
  * Shop sign-up (multiple_pasal's AuthController::companyRegister + email OTP): the owner verifies
@@ -116,42 +112,7 @@ class ShopRegistrationController extends Controller
 
         $existing?->delete(); // a domain row left without a company
 
-        $owner = Databases::createCompany(Databases::SHOP, function () use ($data, $host) {
-            $company = Company::create([
-                'name'    => $data['shop_name'],
-                'slug'    => Str::slug($data['shop_name']).'-'.Str::lower(Str::random(5)),
-                'email'   => $data['email'],
-                'phone'   => $data['phone_number'],
-                'address' => $data['address'] ?? null,
-                'status'  => true,
-            ]);
-
-            Domain::create(['company_id' => $company->id, 'domain' => $host, 'is_primary' => true]);
-
-            return $company;
-        }, function ($company) use ($data) {
-            $owner = User::create([
-                'company_id'        => $company->id,
-                'name'              => $data['owner_name'],
-                'email'             => $data['email'],
-                'phone_number'      => $data['phone_number'],
-                'address'           => $data['address'] ?? null,
-                'password'          => $data['password'],
-                'role'              => User::ROLE_OWNER,
-                'status'            => true,
-                'email_verified_at' => now(), // verified by the code above
-            ]);
-
-            DefaultCatalog::seed($company->id);
-
-            // Theme colour chosen on the sign-up page (storefront + back office). Stored without "#".
-            ShopSetting::create([
-                'company_id' => $company->id,
-                'logo_color' => strtolower(ltrim($data['theme_color'] ?? '#f97316', '#')),
-            ]);
-
-            return $owner;
-        });
+        $owner = ShopSignup::create($data, $host);
 
         Auth::guard('shop')->login($owner, true);
         $request->session()->regenerate();

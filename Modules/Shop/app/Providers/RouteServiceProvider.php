@@ -7,6 +7,8 @@ use App\Support\Workspace;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Route;
+use Modules\Shop\Http\Middleware\EnsureShopOpen;
+use Modules\Shop\Http\Middleware\EnsureShopSubscription;
 use Modules\Shop\Http\Middleware\ResolveShop;
 
 /**
@@ -60,7 +62,7 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function mapAdminRoutes(): void
     {
-        Route::middleware(['web', ResolveShop::class, 'auth:shop'])
+        Route::middleware(['web', ResolveShop::class, 'auth:shop', EnsureShopSubscription::class])
             ->prefix('admin')
             ->name('shop.admin.')
             ->group(module_path($this->name, '/routes/admin.php'));
@@ -71,6 +73,7 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function mapStorefrontRoutes(): void
     {
-        Route::middleware(['web', ResolveShop::class])->group(module_path($this->name, '/routes/storefront.php'));
+        // Paused ("coming soon") while the shop's subscription has run out of balance.
+        Route::middleware(['web', ResolveShop::class, EnsureShopOpen::class])->group(module_path($this->name, '/routes/storefront.php'));
     }
 }

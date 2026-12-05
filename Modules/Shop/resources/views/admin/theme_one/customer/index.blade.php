@@ -20,7 +20,7 @@
 </div>
 
 <div class="page-head mb-4">
-    <div class="page-title mb-0"><h2>Customers</h2><p>Your regular customers and their credit (udhar) balance.</p></div>
+    <div class="page-title mb-0"><h2>Customers</h2><p>Your regular customers and their credit (udhar) balance.</p>@include('shop::partials.plan-usage', ['key' => 'customers'])</div>
     <div class="d-flex gap-2">
         <a class="btn btn-outline-primary" href="{{ route('shop.admin.customer.credit') }}"><i class="bi bi-journal-text me-1"></i>Credit list</a>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg me-1"></i>Add Customer</button>

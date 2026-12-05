@@ -1,12 +1,12 @@
 <?php
 
-namespace Modules\Restaurant\Support;
+namespace App\Billing;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Modules\Restaurant\Models\Company;
-use Modules\Restaurant\Models\EarningTransaction;
-use Modules\Restaurant\Models\WithdrawalRequest;
+use App\Models\Company;
+use App\Models\Billing\EarningTransaction;
+use App\Models\Billing\WithdrawalRequest;
 
 /**
  * Refer & Earn earnings wallet (companies.referral_earnings).
@@ -21,7 +21,7 @@ class ReferralEarnings
 {
     public static function minWithdrawal(): float
     {
-        return (float) config('restaurant.billing.referral_min_withdrawal', 100);
+        return (float) config('billing.referral_min_withdrawal', 100);
     }
 
     /** Add a bonus earned from $client's top-up. */

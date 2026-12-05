@@ -1,16 +1,16 @@
 <?php
 
-namespace Modules\Restaurant\Support;
+namespace App\Billing;
 
-use Modules\Restaurant\Models\Company;
-use Modules\Restaurant\Models\Plan;
-use Modules\Restaurant\Models\Subscription;
-use Modules\Restaurant\Models\WalletTransaction;
+use App\Models\Company;
+use App\Models\Billing\Plan;
+use App\Models\Billing\Subscription;
+use App\Models\Billing\WalletTransaction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Prepaid subscriptions.
+ * Prepaid subscriptions, shared by every company type (restaurant, shop).
  *
  * - First plan (onboarding): free trial (plan.trial_days). No charges while it runs.
  * - Changing plan later never gives a trial, and ends a trial that is still running.
@@ -76,7 +76,14 @@ class Billing
             $company->unsetRelation('current_subscription');
         }
 
-        return $company->currentSubscription();
+        // A module's company model may cache its own subscription (e.g. Restaurant Company::currentSubscription()).
+        return method_exists($company, 'currentSubscription') ? $company->currentSubscription() : self::current($company);
+    }
+
+    /** The company's latest subscription, with its plan. */
+    public static function current(Company $company): ?Subscription
+    {
+        return Subscription::with('plan')->where('company_id', $company->id)->latest('id')->first();
     }
 
     /** Add money to the balance; an expired subscription starts running again right away. */
@@ -99,7 +106,7 @@ class Billing
     /** Bonus percentage a company earns on its clients' top-ups (0 = Refer & Earn is off). */
     public static function referralPercent(): float
     {
-        return max(0, (float) config('restaurant.billing.referral_bonus_percent', 0));
+        return max(0, (float) config('billing.referral_bonus_percent', 0));
     }
 
     /**
@@ -165,7 +172,7 @@ class Billing
     /** Credit allowed below a zero balance (Nrs). */
     public static function creditLimit(): float
     {
-        return (float) config('restaurant.billing.credit_limit', 0);
+        return (float) config('billing.credit_limit', 0);
     }
 
     /** What can still be spent: balance plus the credit allowance. */

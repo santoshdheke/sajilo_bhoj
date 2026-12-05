@@ -16,7 +16,7 @@
 <div class="page-title mb-4">
     <h2>Balance &amp; Subscription</h2>
     <p>Your plan runs on a prepaid balance after the free trial. Top up with Khalti or eSewa.
-        @if (($credit = \Modules\Restaurant\Support\Billing::creditLimit()) > 0) If your balance runs out you get Nrs {{ number_format($credit, 0) }} credit, so the balance can go down to Nrs -{{ number_format($credit, 0) }} before your plan pauses. @endif</p>
+        @if (($credit = \App\Billing\Billing::creditLimit()) > 0) If your balance runs out you get Nrs {{ number_format($credit, 0) }} credit, so the balance can go down to Nrs -{{ number_format($credit, 0) }} before your plan pauses. @endif</p>
 </div>
 
 @if ($expired)
@@ -121,7 +121,7 @@
 
                 <button class="tp-btn" type="submit" id="tpBtn"><i class="bi bi-credit-card-2-front"></i><span>Top up now</span></button>
                 <div class="tp-note"><i class="bi bi-shield-check"></i>You pay securely on Khalti or eSewa. Your balance updates as soon as the payment is confirmed.</div>
-                @if (config('restaurant.billing.khalti.mode') === 'test' || config('restaurant.billing.esewa.mode') === 'test')
+                @if (config('billing.khalti.mode') === 'test' || config('billing.esewa.mode') === 'test')
                     <div class="tp-note"><i class="bi bi-info-circle"></i>Test mode: payments use the Khalti / eSewa sandbox, no real money is taken.</div>
                 @endif
             </form>
@@ -135,7 +135,7 @@
         </div>
     </div>
 
-    @if (($referralPercent = \Modules\Restaurant\Support\Billing::referralPercent()) > 0)
+    @if (($referralPercent = \App\Billing\Billing::referralPercent()) > 0)
     <a href="{{ route('admin.subscription.referrals.index') }}" class="tp-promo mt-4">
         <span class="tp-promo-ic"><i class="bi bi-gift"></i></span>
         <span class="tp-promo-text">

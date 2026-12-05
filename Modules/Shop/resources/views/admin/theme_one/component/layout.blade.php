@@ -90,6 +90,9 @@
 
             <div class="section-title">Management</div>
             <a class="nav-link{{ $is('shop.admin.staff.*') }}" href="{{ route('shop.admin.staff.index') }}"><i class="bi bi-people"></i> Staff</a>
+            @if (auth('shop')->user()?->isOwner())
+            <a class="nav-link{{ $is('shop.admin.subscription.*') }}" href="{{ route('shop.admin.subscription.topup') }}"><i class="bi bi-wallet2"></i> Balance &amp; Subscription</a>
+            @endif
             <a class="nav-link{{ $is('shop.admin.profile.*') }}" href="{{ route('shop.admin.profile.index') }}"><i class="bi bi-person-circle"></i> Profile</a>
             <a class="nav-link" href="{{ route('shop.admin.setting.index') }}"><i class="bi bi-gear"></i> Settings</a>
 
@@ -128,6 +131,7 @@
                     </form>
                 </div>
                 <div class="top-actions position-relative">
+                    @include('shop::admin.theme_one.component._subscription-chip')
                     <a class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-1" href="{{ route('shop.admin.product.sell') }}"><i class="bi bi-upc-scan"></i> New sale</a>
                     @php($me = auth('shop')->user())
                     <div class="dropdown">

@@ -2,7 +2,7 @@
 
 namespace Modules\Restaurant\Http\Middleware;
 
-use Modules\Restaurant\Support\Billing;
+use App\Billing\Billing;
 use Modules\Restaurant\Support\Tenancy;
 use Closure;
 use Illuminate\Http\Request;

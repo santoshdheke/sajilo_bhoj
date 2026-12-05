@@ -151,7 +151,7 @@
                 </svg>
                 <div>Sajilo<span>Bhoj</span></div>
             </div>
-            @php $credit = \Modules\Restaurant\Support\Billing::creditLimit(); @endphp
+            @php $credit = \App\Billing\Billing::creditLimit(); @endphp
             @if ($changing)
                 <div><span class="pill"><i class="bi bi-arrow-left-right"></i>Change your plan any time</span></div>
                 <h1>Change Your Plan</h1>

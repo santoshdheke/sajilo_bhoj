@@ -1,8 +1,8 @@
 <?php
 
-namespace Modules\Restaurant\Support\Payments;
+namespace App\Billing\Payments;
 
-use Modules\Restaurant\Models\TopupPayment;
+use App\Models\Billing\TopupPayment;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -14,7 +14,7 @@ class Khalti
 {
     public static function configured(): bool
     {
-        return (bool) config('restaurant.billing.khalti.secret_key');
+        return (bool) config('billing.khalti.secret_key');
     }
 
     /** Create the payment on Khalti and return the URL to send the person to. */
@@ -47,8 +47,8 @@ class Khalti
 
     private static function client()
     {
-        return Http::baseUrl(config('restaurant.billing.khalti.base_url'))
-            ->withHeaders(['Authorization' => 'Key ' . config('restaurant.billing.khalti.secret_key')])
+        return Http::baseUrl(config('billing.khalti.base_url'))
+            ->withHeaders(['Authorization' => 'Key ' . config('billing.khalti.secret_key')])
             ->acceptJson()->asJson()->timeout(20);
     }
 

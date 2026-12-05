@@ -1,14 +1,15 @@
 <?php
 
-namespace Modules\Restaurant\Console\Commands;
+namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Modules\Restaurant\Models\Company;
-use Modules\Restaurant\Support\Billing;
+use App\Models\Billing\Subscription;
+use App\Models\Company;
+use App\Billing\Billing;
 
 /**
  * Prepaid subscriptions: take the hourly plan charges and pause the ones that ran out of balance.
- * (Also happens on admin/website visits; this keeps idle restaurants up to date.)
+ * (Also happens on admin/website visits; this keeps idle restaurants and shops up to date.)
  */
 class SettleBilling extends Command
 {
@@ -19,7 +20,8 @@ class SettleBilling extends Command
     public function handle(): int
     {
         $n = 0;
-        Company::query()->each(function ($company) use (&$n) {
+        // Every company type (restaurant, shop) that has a subscription.
+        Company::whereIn('id', Subscription::select('company_id'))->each(function ($company) use (&$n) {
             Billing::settle($company);
             $n++;
         });

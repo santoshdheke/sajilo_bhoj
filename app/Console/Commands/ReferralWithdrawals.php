@@ -1,11 +1,11 @@
 <?php
 
-namespace Modules\Restaurant\Console\Commands;
+namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use Modules\Restaurant\Models\Company;
-use Modules\Restaurant\Models\WithdrawalRequest;
-use Modules\Restaurant\Support\ReferralEarnings;
+use App\Models\Company;
+use App\Models\Billing\WithdrawalRequest;
+use App\Billing\ReferralEarnings;
 
 /**
  * For the SajiloBhoj team: pay out Refer & Earn withdrawals.
@@ -50,7 +50,7 @@ class ReferralWithdrawals extends Command
         $requests = WithdrawalRequest::withoutGlobalScopes()
             ->when(! $this->option('all'), fn ($q) => $q->where('status', 'pending'))
             ->oldest('id')->get();
-        $names = Company::withoutGlobalScopes()->whereIn('id', $requests->pluck('company_id'))->pluck('name', 'id');
+        $names = Company::whereIn('id', $requests->pluck('company_id'))->get(['id', 'name', 'company_type'])->keyBy('id');
 
         if ($requests->isEmpty()) {
             $this->info($this->option('all') ? 'No withdrawal requests yet.' : 'No pending withdrawals.');
@@ -58,8 +58,8 @@ class ReferralWithdrawals extends Command
             return self::SUCCESS;
         }
 
-        $this->table(['#', 'Company', 'Amount (Nrs)', 'Pay to', 'Account name', 'Status', 'Requested'], $requests->map(fn ($r) => [
-            $r->id, $names[$r->company_id] ?? "#{$r->company_id}", number_format((float) $r->amount, 2), $r->destination(),
+        $this->table(['#', 'Company', 'Type', 'Amount (Nrs)', 'Pay to', 'Account name', 'Status', 'Requested'], $requests->map(fn ($r) => [
+            $r->id, $names[$r->company_id]->name ?? "#{$r->company_id}", $names[$r->company_id]->company_type ?? '', number_format((float) $r->amount, 2), $r->destination(),
             $r->account_name, $r->status . ($r->payout_reference ? " ({$r->payout_reference})" : ''), $r->created_at->format('d M Y H:i'),
         ]));
 

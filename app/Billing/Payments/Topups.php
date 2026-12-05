@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\Restaurant\Support\Payments;
+namespace App\Billing\Payments;
 
-use Modules\Restaurant\Models\Company;
-use Modules\Restaurant\Models\TopupPayment;
-use Modules\Restaurant\Support\Billing;
+use App\Models\Company;
+use App\Models\Billing\TopupPayment;
+use App\Billing\Billing;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 

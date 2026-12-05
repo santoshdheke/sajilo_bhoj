@@ -134,17 +134,25 @@
             </li>
             @endforeach
             @auth('customer')
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle me-1"></i>{{ Auth::guard('customer')->user()->name }}
+                @php($navCustomer = Auth::guard('customer')->user())
+                <li class="nav-item dropdown account-dd">
+                    <a class="nav-link dropdown-toggle {{ Request::is('account*') ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>{{ \Illuminate\Support\Str::before($navCustomer->name, ' ') ?: $navCustomer->name }}<i class="bi bi-chevron-down dd-caret"></i>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{{ route('frontend.account.index') }}"><i class="bi bi-receipt me-1"></i>My Account</a></li>
+                        <li class="dd-head">
+                            <span class="dd-avatar">{{ \Modules\Restaurant\Support\AccountUi::initials($navCustomer->name) }}</span>
+                            <span class="dd-who"><strong>{{ $navCustomer->name }}</strong><small>{{ $navCustomer->email }}</small></span>
+                        </li>
+                        <li><a class="dropdown-item" href="{{ route('frontend.account.index') }}"><i class="bi bi-grid"></i>Overview</a></li>
+                        <li><a class="dropdown-item" href="{{ route('frontend.account.orders') }}"><i class="bi bi-receipt"></i>My Orders</a></li>
+                        <li><a class="dropdown-item" href="{{ route('frontend.account.bookings') }}"><i class="bi bi-calendar-check"></i>Table Bookings</a></li>
+                        <li><a class="dropdown-item" href="{{ route('frontend.account.profile') }}"><i class="bi bi-person-gear"></i>Profile</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form method="POST" action="{{ route('frontend.auth.logout') }}">
                                 @csrf
-                                <button type="submit" class="dropdown-item">Logout</button>
+                                <button type="submit" class="dropdown-item dd-logout"><i class="bi bi-box-arrow-right"></i>Logout</button>
                             </form>
                         </li>
                     </ul>

@@ -13,16 +13,38 @@ use Modules\Shop\Http\Controllers\Admin\OrderController;
 use Modules\Shop\Http\Controllers\Admin\PosController;
 use Modules\Shop\Http\Controllers\Admin\ProductController;
 use Modules\Shop\Http\Controllers\Admin\ProfileController;
+use Modules\Shop\Http\Controllers\Admin\ReferralController;
 use Modules\Shop\Http\Controllers\Admin\ReportController;
 use Modules\Shop\Http\Controllers\Admin\SectionController;
 use Modules\Shop\Http\Controllers\Admin\SettingController;
 use Modules\Shop\Http\Controllers\Admin\SpecialOfferController;
 use Modules\Shop\Http\Controllers\Admin\StaffController;
+use Modules\Shop\Http\Controllers\Admin\SubscriptionController;
 use Modules\Shop\Http\Controllers\Admin\SupplierController;
+use Modules\Shop\Http\Middleware\EnsureShopSubscription;
 
 // Shop back office: prefix "admin", names "shop.admin.*", guard "shop" (RouteServiceProvider).
 
-Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+// Logout, plan choice, balance / top-up and Refer & Earn stay open when no plan is chosen yet or the
+// subscription has run out (that's how it starts again). Everything else needs a running plan.
+Route::withoutMiddleware([EnsureShopSubscription::class])->group(function () {
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('subscription/choose', [SubscriptionController::class, 'choose'])->name('subscription.choose');
+    Route::post('subscription/choose', [SubscriptionController::class, 'store'])->name('subscription.store');
+    Route::get('subscription/top-up', [SubscriptionController::class, 'topup'])->name('subscription.topup');
+    Route::post('subscription/top-up', [SubscriptionController::class, 'storeTopup'])->middleware('throttle:10,1')->name('subscription.topup.store');
+    // Where Khalti / eSewa send the person back; balance is added only after the gateway confirms.
+    Route::get('subscription/top-up/khalti/return', [SubscriptionController::class, 'khaltiReturn'])->name('subscription.topup.khalti.return');
+    Route::get('subscription/top-up/esewa/success', [SubscriptionController::class, 'esewaSuccess'])->name('subscription.topup.esewa.success');
+    Route::get('subscription/top-up/esewa/failure', [SubscriptionController::class, 'esewaFailure'])->name('subscription.topup.esewa.failure');
+
+    // Refer & Earn: add client shops, earn a bonus on each of their top-ups.
+    Route::get('subscription/refer-and-earn', [ReferralController::class, 'index'])->name('subscription.referrals.index');
+    Route::post('subscription/refer-and-earn', [ReferralController::class, 'store'])->middleware('throttle:10,1')->name('subscription.referrals.store');
+    Route::post('subscription/refer-and-earn/to-balance', [ReferralController::class, 'moveToBalance'])->middleware('throttle:10,1')->name('subscription.referrals.to_balance');
+    Route::post('subscription/refer-and-earn/withdraw', [ReferralController::class, 'withdraw'])->middleware('throttle:5,1')->name('subscription.referrals.withdraw');
+});
 
 Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
 

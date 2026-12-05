@@ -8,7 +8,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// billing:settle and its hourly schedule live in the Restaurant module (RestaurantServiceProvider).
+// Prepaid subscriptions (restaurants and shops): take hourly plan charges, pause the ones that ran out.
+Schedule::command('billing:settle')->hourly()->withoutOverlapping();
 
 // Daily database backup (see App\Console\Commands\BackupDatabase).
 Schedule::command('db:backup')->dailyAt('02:00')->withoutOverlapping();

@@ -13,6 +13,7 @@ use Illuminate\View\View;
 use Modules\Shop\Mail\StaffInviteMail;
 use Modules\Shop\Models\User;
 use Modules\Shop\Support\ShopTenancy;
+use Modules\Shop\Support\ShopPlanLimits;
 
 /**
  * Shop staff (multiple_pasal's StaffController): new staff start inactive without a password;
@@ -29,6 +30,10 @@ class StaffController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if (! ShopPlanLimits::canAdd(ShopTenancy::company(), 'staff')) {
+            return back()->withInput()->with('error', ShopPlanLimits::message(ShopTenancy::company(), 'staff'));
+        }
+
         $data = $this->validated($request);
 
         User::create($data + [

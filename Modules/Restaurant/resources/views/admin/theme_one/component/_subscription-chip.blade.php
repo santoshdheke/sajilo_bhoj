@@ -5,7 +5,7 @@
 @endphp
 @if ($chipSub)
 @php
-    $chipRunway = \Modules\Restaurant\Support\Billing::runwayDays($chipCompany, $chipSub->plan);
+    $chipRunway = \App\Billing\Billing::runwayDays($chipCompany, $chipSub->plan);
     if ($chipSub->isTrialing()) {
         $chipDays  = $chipSub->trialDaysLeft();
         $chipState = $chipDays <= 5 ? 'warn' : 'trial';

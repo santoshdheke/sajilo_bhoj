@@ -19,7 +19,7 @@ use Modules\Restaurant\Models\TableBooking;
 use Modules\Restaurant\Models\User;
 use Modules\Restaurant\Models\WalletTransaction;
 use Modules\Restaurant\Models\WithdrawalRequest;
-use Modules\Restaurant\Support\Billing;
+use App\Billing\Billing;
 use Modules\Restaurant\Support\Tenancy;
 
 /**

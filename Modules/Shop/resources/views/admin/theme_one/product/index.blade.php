@@ -8,6 +8,7 @@
     <div class="page-title mb-0">
         <h2>Products</h2>
         <p>Everything you sell. Stock comes from your purchases.</p>
+        @include('shop::partials.plan-usage', ['key' => 'products'])
     </div>
     <a class="btn btn-primary" href="{{ route('shop.admin.product.create') }}"><i class="bi bi-plus-lg me-1"></i>Add Product</a>
 </div>
