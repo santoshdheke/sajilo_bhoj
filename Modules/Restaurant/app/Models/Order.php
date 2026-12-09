@@ -62,6 +62,12 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    /** Every line including cancelled ones (items() hides cancelled lines). */
+    public function allItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class)->withoutGlobalScope('active');
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
@@ -74,6 +80,7 @@ class Order extends Model
 
     public function recalcTotals(): void
     {
+        // items() excludes cancelled lines, so they don't count towards the bill.
         $subtotal = (float) $this->items()->sum(DB::raw('quantity * price'));
         $grandTotal = max(0, $subtotal - $this->discount + $this->tax);
 

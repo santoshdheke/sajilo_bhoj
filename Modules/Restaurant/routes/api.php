@@ -30,6 +30,9 @@ Route::prefix('staff')->name('staff.')->group(function () {
             Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
             Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
             Route::get('orders/{id}', [OrderController::class, 'show'])->whereNumber('id')->name('orders.show');
+            Route::put('orders/{id}', [OrderController::class, 'update'])->whereNumber('id')->name('orders.update');
+            Route::post('orders/{id}/items/{itemId}/cancel', [OrderController::class, 'cancelItem'])
+                ->whereNumber(['id', 'itemId'])->name('orders.items.cancel');
             Route::patch('orders/{id}/status', [OrderController::class, 'updateStatus'])->whereNumber('id')->name('orders.status');
         });
     });
