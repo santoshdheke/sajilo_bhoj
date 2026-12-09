@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Router;
 use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Modules\Restaurant\Http\Controllers\Admin\SettingController;
@@ -19,6 +20,7 @@ use Modules\Restaurant\Http\Middleware\EnsureUserHasPermission;
 use Modules\Restaurant\Http\Middleware\ResolveTenant;
 use Modules\Restaurant\Models\NavMenuItem;
 use Modules\Restaurant\Models\Setting;
+use Modules\Restaurant\Models\StaffApiToken;
 use Modules\Restaurant\Models\User;
 use Modules\Restaurant\Support\Money;
 use Modules\Restaurant\Support\SocialLinks;
@@ -61,7 +63,34 @@ class RestaurantServiceProvider extends ModuleServiceProvider
 
         $this->registerWorkspace();
         $this->registerMiddleware();
+        $this->registerStaffApiGuard();
         $this->registerViewComposers();
+    }
+
+    /**
+     * The staff_api guard (config/auth.php): "Authorization: Bearer <id>|<secret>" from POST /api/staff/login.
+     * The token's user must be active and belong to the restaurant of the current host.
+     */
+    private function registerStaffApiGuard(): void
+    {
+        Auth::viaRequest('staff-token', function (Request $request) {
+            $token = StaffApiToken::findValid($request->bearerToken());
+            $user = $token?->user;
+            // `auth` runs before ResolveTenant, so read the host's company directly.
+            $company = Tenancy::company() ?? Workspace::company($request->getHost());
+
+            if (! $user || ! $user->is_active || ! $company || (int) $user->company_id !== (int) $company->id) {
+                return null;
+            }
+
+            if (! $token->last_used_at || $token->last_used_at->lt(now()->subMinute())) {
+                $token->forceFill(['last_used_at' => now()])->saveQuietly();
+            }
+
+            $request->attributes->set('staff_api_token', $token);
+
+            return $user;
+        });
     }
 
     /**

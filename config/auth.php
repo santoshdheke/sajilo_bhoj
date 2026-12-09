@@ -48,6 +48,12 @@ return [
             'driver' => 'session',
             'provider' => 'customers',
         ],
+
+        // Restaurant staff on the mobile app: bearer tokens (Modules\Restaurant\Models\StaffApiToken).
+        'staff_api' => [
+            'driver' => 'staff-token',
+            'provider' => 'users',
+        ],
     ],
 
     /*

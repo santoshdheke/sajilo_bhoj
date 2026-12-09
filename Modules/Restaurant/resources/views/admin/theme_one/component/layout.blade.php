@@ -99,6 +99,8 @@
             @endforeach
             <a class="nav-link{{ request()->routeIs('admin.settings.navigation.*') ? ' active' : '' }}"
                href="{{ route('admin.settings.navigation.index') }}"><i class="bi bi-list-ul"></i> Navigation Menu</a>
+            <a class="nav-link{{ request()->routeIs('admin.settings.mobile_app.*') ? ' active' : '' }}"
+               href="{{ route('admin.settings.mobile_app.index') }}"><i class="bi bi-phone"></i> Mobile App</a>
             <div class="section-title">Account</div>
             <a class="nav-link" href="javascript:void(0)" onclick="document.getElementById('logout').submit()"><i class="bi bi-box-arrow-right"></i> Logout</a>
             @endif

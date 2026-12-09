@@ -52,13 +52,15 @@ class ResolveTenant
 
     private function resolveBranch(Request $request, $company): ?Branch
     {
-        $user = $request->user('web');
+        $user = $request->hasSession()
+            ? $request->user('web')
+            : ($request->bearerToken() ? $request->user('staff_api') : null);
 
         if ($user && $user->branch) {
             return $user->branch;
         }
 
-        if ($branchId = $request->session()->get('storefront_branch_id')) {
+        if ($request->hasSession() && ($branchId = $request->session()->get('storefront_branch_id'))) {
             $branch = Branch::withoutGlobalScope('company')
                 ->where('company_id', $company->id)
                 ->find($branchId);

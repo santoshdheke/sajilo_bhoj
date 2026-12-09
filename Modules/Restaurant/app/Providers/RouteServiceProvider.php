@@ -10,6 +10,7 @@ use Modules\Restaurant\Http\Middleware\EnsureOwnerEmailVerified;
 use Modules\Restaurant\Http\Middleware\EnsureSubscriptionActive;
 use Modules\Restaurant\Http\Middleware\EnsureSubscriptionChosen;
 use Modules\Restaurant\Http\Middleware\EnsureWebsiteEnabled;
+use Modules\Restaurant\Http\Middleware\ForceJsonResponse;
 use Modules\Restaurant\Http\Middleware\ResolveTenant;
 
 /**
@@ -29,7 +30,19 @@ class RouteServiceProvider extends ServiceProvider
         if (Workspace::serves(Company::TYPE_RESTAURANT)) {
             $this->mapWebRoutes();
             $this->mapAdminRoutes();
+            $this->mapApiRoutes();
         }
+    }
+
+    /**
+     * Mobile app API under /api (staff login, ...).
+     */
+    protected function mapApiRoutes(): void
+    {
+        Route::middleware(['api', ForceJsonResponse::class, ResolveTenant::class])
+            ->prefix('api')
+            ->name('api.')
+            ->group(module_path($this->name, '/routes/api.php'));
     }
 
     /**

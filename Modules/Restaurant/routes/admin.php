@@ -160,6 +160,8 @@ Route::middleware('permission:settings.manage')->prefix('settings')->name('setti
     Route::put('navigation/{navMenuItem}', [NavMenuItemController::class, 'update'])->name('navigation.update');
     Route::delete('navigation/{navMenuItem}', [NavMenuItemController::class, 'destroy'])->name('navigation.destroy');
     Route::post('navigation/reorder', [NavMenuItemController::class, 'reorder'])->name('navigation.reorder');
+
+    Route::get('mobile-app', [NavMenuItemController::class, 'mobileApp'])->name('mobile_app.index');
 });
 
 Route::middleware('permission:suppliers.manage')->group(function () {

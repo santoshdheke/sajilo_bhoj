@@ -15,7 +15,8 @@ class EnsureUserHasPermission
 {
     public function handle(Request $request, Closure $next, string ...$permissions): Response
     {
-        $user = $request->user('web');
+        // Admin panel (session) or mobile app (bearer token on the staff_api guard).
+        $user = $request->user('web') ?? ($request->bearerToken() ? $request->user('staff_api') : null);
 
         if (! $user) {
             abort(401);

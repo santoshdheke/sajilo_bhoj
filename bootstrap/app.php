@@ -13,6 +13,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 // redirects, only for hosts whose company is of its type (App\Support\Workspace::serves()).
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
+        api: __DIR__ . '/../routes/api.php',
         web: __DIR__ . '/../routes/web.php',
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
@@ -23,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: RequireWorkspace::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // The mobile app API always gets JSON errors (401, 422, ...), never a redirect to a login page.
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
+
         // Unknown URLs never reach route middleware. On a host without a workspace, send them to "/" too.
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
             if ($request->path() === '/' || $request->expectsJson() || ! Workspace::missing($request->getHost())) {
