@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Modules\Restaurant\Models\StaffApiToken;
 use Modules\Restaurant\Models\User;
@@ -60,6 +62,48 @@ class StaffAuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json(['data' => ['user' => $this->userPayload($request->user('staff_api'))]]);
+    }
+
+    /** Same rules as the admin profile page: a changed email must be verified again. */
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $user = $request->user('staff_api');
+
+        $data = $request->validate([
+            'name'  => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('restaurant.users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $user->fill($data);
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+        $user->save();
+
+        return response()->json(['message' => 'Profile updated successfully.', 'data' => ['user' => $this->userPayload($user)]]);
+    }
+
+    /** Change the password and log out every other device (this token stays valid). */
+    public function changePassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'string'],
+            'password'         => ['required', 'confirmed', Password::min(8), 'different:current_password'],
+        ]);
+
+        $user = $request->user('staff_api');
+
+        if (! Hash::check($request->current_password, $user->password)) {
+            throw ValidationException::withMessages(['current_password' => 'Current password is incorrect.']);
+        }
+
+        $user->update(['password' => $request->password]); // hashed by the model's cast
+
+        $current = $request->attributes->get('staff_api_token');
+        StaffApiToken::where('user_id', $user->id)->when($current, fn ($q) => $q->whereKeyNot($current->id))->delete();
+
+        return response()->json(['message' => 'Password changed successfully. Other devices have been logged out.']);
     }
 
     public function logout(Request $request): JsonResponse

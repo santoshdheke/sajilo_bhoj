@@ -18,6 +18,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
     Route::middleware('auth:staff_api')->group(function () {
         Route::get('me', [StaffAuthController::class, 'me'])->name('me');
         Route::post('logout', [StaffAuthController::class, 'logout'])->name('logout');
+        Route::put('profile', [StaffAuthController::class, 'updateProfile'])->name('profile.update');
+        Route::put('password', [StaffAuthController::class, 'changePassword'])->middleware('throttle:10,1')->name('password.update');
 
         Route::get('rooms', [TableController::class, 'rooms'])
             ->middleware('permission:tables.manage,orders.manage,kitchen.manage')->name('rooms');
