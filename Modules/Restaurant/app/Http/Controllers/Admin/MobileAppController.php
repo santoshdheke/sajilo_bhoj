@@ -6,9 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Modules\Restaurant\Support\MobileAppBuild;
 use Modules\Restaurant\Support\Tenancy;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-/** Settings → Mobile App: the QR code that connects the app to this restaurant, and the APK download. */
+/** Settings → Mobile App: the QR code that connects the app to this restaurant, and the APK download link (public/mobile-app). */
 class MobileAppController extends Controller
 {
     public function index(Request $request)
@@ -26,18 +25,7 @@ class MobileAppController extends Controller
             'payload'     => json_encode(['domain' => $domain], JSON_UNESCAPED_SLASHES),
             'domain'      => $domain,
             'app'         => MobileAppBuild::info(),
-            'downloadUrl' => route('mobile_app.download'),
-        ]);
-    }
-
-    /** Public, so staff can open the link (or scan its QR) on their phone without logging in. */
-    public function download(): BinaryFileResponse
-    {
-        abort_unless(MobileAppBuild::exists(), 404, 'The mobile app is not available yet.');
-
-        return response()->download(MobileAppBuild::path(), MobileAppBuild::fileName(), [
-            'Content-Type'  => 'application/vnd.android.package-archive',
-            'Cache-Control' => 'no-cache',
+            'downloadUrl' => MobileAppBuild::url(),
         ]);
     }
 }

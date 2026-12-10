@@ -3,25 +3,34 @@
 namespace Modules\Restaurant\Support;
 
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 
 /**
- * The staff mobile app's Android build. The app project copies each release build here
- * (android/app/build.gradle, task publishApkToLaravel): storage/app/private/mobile-app/app.apk + app.json.
+ * The staff mobile app's Android build, served straight from the public folder by the web server.
+ * The app project copies each release build here (android/app/build.gradle, task publishApkToLaravel):
+ * public/mobile-app/sajilo-staff.apk + app.json (version, build time).
  */
 class MobileAppBuild
 {
-    public const APK  = 'mobile-app/app.apk';
+    public const DIR  = 'mobile-app';
+    public const APK  = 'mobile-app/sajilo-staff.apk';
     public const META = 'mobile-app/app.json';
 
     public static function exists(): bool
     {
-        return Storage::disk('local')->exists(self::APK);
+        return File::exists(public_path(self::APK));
     }
 
-    public static function path(): string
+    /** Public download URL; the version in the query string makes phones fetch a new build, not a cached one. */
+    public static function url(): ?string
     {
-        return Storage::disk('local')->path(self::APK);
+        if (! self::exists()) {
+            return null;
+        }
+
+        $info = self::info();
+
+        return asset(self::APK) . '?v=' . ($info['version_code'] ?? $info['built_at']->timestamp);
     }
 
     /** Version, size and build time, or null when no APK has been copied yet. */
@@ -31,23 +40,16 @@ class MobileAppBuild
             return null;
         }
 
-        $disk = Storage::disk('local');
-        $meta = json_decode((string) $disk->get(self::META), true) ?: [];
-        $size = $disk->size(self::APK);
+        $apk  = public_path(self::APK);
+        $meta = File::exists(public_path(self::META)) ? (json_decode(File::get(public_path(self::META)), true) ?: []) : [];
+        $size = File::size($apk);
 
         return [
             'version_name' => $meta['version_name'] ?? null,
             'version_code' => $meta['version_code'] ?? null,
             'size'         => $size,
             'size_label'   => number_format($size / 1048576, 1) . ' MB',
-            'built_at'     => isset($meta['built_at']) ? Carbon::parse($meta['built_at']) : Carbon::createFromTimestamp($disk->lastModified(self::APK)),
+            'built_at'     => isset($meta['built_at']) ? Carbon::parse($meta['built_at']) : Carbon::createFromTimestamp(File::lastModified($apk)),
         ];
-    }
-
-    public static function fileName(): string
-    {
-        $version = self::info()['version_name'] ?? null;
-
-        return 'sajilo-staff' . ($version ? "-v{$version}" : '') . '.apk';
     }
 }

@@ -1,7 +1,6 @@
 <?php
 
 use Modules\Restaurant\Http\Controllers\Admin\AuthController;
-use Modules\Restaurant\Http\Controllers\Admin\MobileAppController;
 use Modules\Restaurant\Http\Controllers\Frontend\AboutController;
 use Modules\Restaurant\Http\Controllers\Frontend\CheckoutController;
 use Modules\Restaurant\Http\Controllers\Frontend\ContactController;
@@ -49,7 +48,3 @@ Route::middleware('auth:customer')->group(function () {
 
 Route::get('/admin/login', [AuthController::class, 'showLoginForm'])->name('admin.auth.show_login_form');
 Route::post('/admin/login', [AuthController::class, 'login'])->name('admin.auth.login');
-
-// Staff mobile app (Android APK), linked from Settings → Mobile App.
-Route::get('/app/download', [MobileAppController::class, 'download'])
-    ->middleware('throttle:20,1')->name('mobile_app.download');

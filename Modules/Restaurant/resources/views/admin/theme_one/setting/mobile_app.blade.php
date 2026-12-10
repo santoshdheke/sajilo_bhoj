@@ -50,7 +50,7 @@
                                 <div><small>Size</small><b>{{ $app['size_label'] }}</b></div>
                                 <div><small>Updated</small><b>{{ $app['built_at']->format('d M Y') }}</b></div>
                             </div>
-                            <a href="{{ $downloadUrl }}" class="btn btn-primary w-100 mb-2"><i class="bi bi-download me-1"></i>Download APK</a>
+                            <a href="{{ $downloadUrl }}" download="sajilo-staff-v{{ $app['version_name'] ?? '1' }}.apk" class="btn btn-primary w-100 mb-2"><i class="bi bi-download me-1"></i>Download APK</a>
                             <div class="input-group input-group-sm">
                                 <input type="text" class="form-control" id="appLink" value="{{ $downloadUrl }}" readonly>
                                 <button class="btn btn-outline-secondary" type="button" id="appLinkCopy"><i class="bi bi-clipboard"></i> Copy</button>
