@@ -42,7 +42,7 @@
                 <h5 class="mb-0">Download the App</h5>
             </div>
             <div class="card-body">
-                @if ($app)
+                <!-- @if ($app) -->
                     <div class="row g-3 align-items-center">
                         <div class="col-md-7">
                             <div class="app-meta">
@@ -62,9 +62,9 @@
                             <div class="small text-secondary">Scan with the phone camera to download</div>
                         </div>
                     </div>
-                @else
+                <!-- @else
                     <div class="text-secondary"><i class="bi bi-hourglass-split me-1"></i>The app isn't available for download yet.</div>
-                @endif
+                @endif -->
             </div>
         </div>
 
