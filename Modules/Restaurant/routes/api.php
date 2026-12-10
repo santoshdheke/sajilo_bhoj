@@ -14,6 +14,8 @@ use Modules\Restaurant\Http\Controllers\Api\TableController;
 
 Route::prefix('staff')->name('staff.')->group(function () {
     Route::post('login', [StaffAuthController::class, 'login'])->middleware('throttle:10,1')->name('login');
+    Route::post('forgot-password', [StaffAuthController::class, 'forgotPassword'])->middleware('throttle:5,1')->name('password.forgot');
+    Route::post('reset-password', [StaffAuthController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password.reset');
 
     Route::middleware('auth:staff_api')->group(function () {
         Route::get('me', [StaffAuthController::class, 'me'])->name('me');

@@ -11,6 +11,7 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Modules\Restaurant\Models\StaffApiToken;
 use Modules\Restaurant\Models\User;
+use Modules\Restaurant\Support\EmailCode;
 use Modules\Restaurant\Support\Tenancy;
 
 /** Staff login for the mobile app: bearer tokens on the staff_api guard. */
@@ -57,6 +58,57 @@ class StaffAuthController extends Controller
                 'user'       => $this->userPayload($user),
             ],
         ]);
+    }
+
+    /**
+     * Step 1 of a forgotten password: email a 6-digit code (valid 15 minutes, one email a minute).
+     * The answer is the same whether or not the email has an account here, so it can't be used to find staff emails.
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate(['email' => 'required|email']);
+
+        $user = $this->staffByEmail($data['email']);
+
+        if ($user && $user->is_active && EmailCode::resendIn($user, EmailCode::PURPOSE_RESET) === 0) {
+            EmailCode::send($user, EmailCode::PURPOSE_RESET);
+        }
+
+        return response()->json([
+            'message' => 'If this email belongs to a staff account, a 6-digit reset code has been sent to it.',
+            'data'    => [
+                'expires_in_minutes' => EmailCode::TTL_MINUTES,
+                'resend_after_seconds' => EmailCode::RESEND_AFTER,
+            ],
+        ]);
+    }
+
+    /** Step 2: the code from the email and a new password. Logs the account out of every device. */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email'    => 'required|email',
+            'code'     => 'required|digits:6',
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $user = $this->staffByEmail($data['email']);
+
+        $error = $user && $user->is_active
+            ? EmailCode::check($user, $data['code'], EmailCode::PURPOSE_RESET)
+            : 'This code has expired. Please send a new one.';
+
+        if ($error) {
+            throw ValidationException::withMessages(['code' => $error]);
+        }
+
+        $user->password = $data['password']; // hashed by the model's cast
+        $user->email_verified_at ??= now();   // the code proved they own the address
+        $user->save();
+
+        StaffApiToken::where('user_id', $user->id)->delete();
+
+        return response()->json(['message' => 'Your password has been reset. Please log in with your new password.']);
     }
 
     public function me(Request $request): JsonResponse
@@ -111,6 +163,16 @@ class StaffAuthController extends Controller
         $request->attributes->get('staff_api_token')?->delete();
 
         return response()->json(['message' => 'Logged out successfully.']);
+    }
+
+    /** A staff account of the restaurant at this domain. */
+    private function staffByEmail(string $email): ?User
+    {
+        $company = Tenancy::company();
+
+        return $company
+            ? User::withoutGlobalScope('company')->where('company_id', $company->id)->where('email', $email)->first()
+            : null;
     }
 
     private function userPayload(User $user): array

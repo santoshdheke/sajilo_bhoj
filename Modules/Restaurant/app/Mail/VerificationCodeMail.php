@@ -17,13 +17,18 @@ class VerificationCodeMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public User $user, public string $code) {}
+    public function __construct(public User $user, public string $code, public string $purpose = EmailCode::PURPOSE_VERIFY) {}
+
+    private function isReset(): bool
+    {
+        return $this->purpose === EmailCode::PURPOSE_RESET;
+    }
 
     public function envelope(): Envelope
     {
         return new Envelope(
             from: new Address(config('mail.from.address'), $this->brandName()),
-            subject: "{$this->code} is your {$this->brandName()} verification code",
+            subject: "{$this->code} is your {$this->brandName()} " . ($this->isReset() ? 'password reset code' : 'verification code'),
         );
     }
 
@@ -48,6 +53,13 @@ class VerificationCodeMail extends Mailable
             'brand'   => $this->brandName(),
             'code'    => $this->code,
             'minutes' => EmailCode::TTL_MINUTES,
+            'title'   => $this->isReset() ? 'Your password reset code' : 'Your verification code',
+            'lead'    => $this->isReset()
+                ? 'Here is your code to reset your password:'
+                : 'Here is your code to verify your email and finish setting up your restaurant:',
+            'ignore'  => $this->isReset()
+                ? 'If you didn’t ask to reset your password, you can ignore this email. Your password stays the same.'
+                : 'If you didn’t sign up for ' . $this->brandName() . ', you can ignore this email.',
             'c' => [
                 'brand'  => $brand,
                 'dark'   => EmailIcons::mix($brand, .78, false), // code digits

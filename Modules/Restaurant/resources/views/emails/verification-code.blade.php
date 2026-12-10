@@ -15,7 +15,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <title>Your verification code</title>
+    <title>{{ $title ?? 'Your verification code' }}</title>
     <style>
         /* Phones (mail apps that support <style>; others keep the desktop layout) */
         @media (max-width: 480px) {
@@ -51,7 +51,7 @@
                 {{-- Greeting --}}
                 <tr><td class="px hi" style="padding:30px 36px 8px;{{ $font }}font-size:22px;font-weight:700;color:#1c2430;">Hi {{ $name }},</td></tr>
                 <tr><td class="px lead" style="padding:0 36px 24px;{{ $font }}font-size:17px;line-height:1.55;color:#334155;">
-                    Here is your code to verify your email and finish setting up your restaurant:
+                    {{ $lead }}
                 </td></tr>
 
                 {{-- Code box --}}
@@ -72,7 +72,7 @@
                         <td style="vertical-align:top;padding:2px 12px 0 0;"><img src="{{ $img('clock', 'clock.png') }}" width="24" height="24" alt="" style="display:block;border:0;"></td>
                         <td style="{{ $font }}font-size:15px;line-height:1.6;color:#475569;">
                             The code works for <strong style="color:{{ $c['brand'] }};">{{ $minutes }} minutes.</strong>
-                            If you didn’t sign up for {{ $brand }}, you can ignore this email.
+                            {{ $ignore }}
                         </td>
                     </tr></table>
                 </td></tr>
