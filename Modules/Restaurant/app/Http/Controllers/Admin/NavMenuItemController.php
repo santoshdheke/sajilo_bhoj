@@ -26,24 +26,6 @@ class NavMenuItemController extends Controller
         return view('restaurant::admin.theme_one.setting.navigation', ['navItems' => $items]);
     }
 
-    /** Mobile app setup: a QR code holding {"domain": "<company's active domain>"} for the app to scan. */
-    public function mobileApp(Request $request)
-    {
-        $company = Tenancy::company();
-
-        $domain = $company
-            ? ($company->domains()->orderByDesc('is_primary')->orderBy('id')->value('domain') ?? $request->getHost())
-            : $request->getHost();
-
-        // Full URL, with the scheme this panel is served over (http locally, https in production).
-        $domain = $request->getScheme() . '://' . $domain;
-
-        return view('restaurant::admin.theme_one.setting.mobile_app', [
-            'payload' => json_encode(['domain' => $domain], JSON_UNESCAPED_SLASHES),
-            'domain' => $domain,
-        ]);
-    }
-
     public function store(Request $request): JsonResponse
     {
         $company = Tenancy::company();

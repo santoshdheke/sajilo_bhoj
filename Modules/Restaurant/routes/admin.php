@@ -14,6 +14,7 @@ use Modules\Restaurant\Http\Controllers\Admin\ReferralController;
 use Modules\Restaurant\Http\Controllers\Admin\SupplierController;
 use Modules\Restaurant\Http\Controllers\Admin\TableController;
 use Modules\Restaurant\Http\Controllers\Admin\MenuController;
+use Modules\Restaurant\Http\Controllers\Admin\MobileAppController;
 use Modules\Restaurant\Http\Controllers\Admin\NavMenuItemController;
 use Modules\Restaurant\Http\Controllers\Admin\ProfileController;
 use Modules\Restaurant\Http\Controllers\Admin\ReportController;
@@ -161,7 +162,7 @@ Route::middleware('permission:settings.manage')->prefix('settings')->name('setti
     Route::delete('navigation/{navMenuItem}', [NavMenuItemController::class, 'destroy'])->name('navigation.destroy');
     Route::post('navigation/reorder', [NavMenuItemController::class, 'reorder'])->name('navigation.reorder');
 
-    Route::get('mobile-app', [NavMenuItemController::class, 'mobileApp'])->name('mobile_app.index');
+    Route::get('mobile-app', [MobileAppController::class, 'index'])->name('mobile_app.index');
 });
 
 Route::middleware('permission:suppliers.manage')->group(function () {
