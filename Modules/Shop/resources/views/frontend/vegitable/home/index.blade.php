@@ -36,8 +36,8 @@
 
         {{-- All categories --}}
         <div class="col-lg-3 d-none d-lg-block">
-            <div class="card h-100 border-0 shadow-sm rounded-4 sf-cat-menu">
-                <div class="card-header bg-brand border-0 fw-semibold d-flex align-items-center py-3 rounded-top-4">
+            <div class="card h-100 border-0 shadow-sm rounded-2 sf-cat-menu">
+                <div class="card-header bg-brand border-0 fw-semibold d-flex align-items-center rounded-top-2">
                     <i class="bi bi-grid-3x3-gap-fill me-2"></i> All Categories <i class="bi bi-chevron-right ms-auto small"></i>
                 </div>
                 <div class="list-group list-group-flush flex-grow-1">
@@ -71,7 +71,7 @@
                         <div class="list-group-item small text-muted">No categories yet.</div>
                     @endforelse
                 </div>
-                <a href="{{ route('shop.front.store') }}" class="card-footer bg-brand-soft border-0 text-center small fw-semibold text-brand text-decoration-none py-2 rounded-bottom-4">
+                <a href="{{ route('shop.front.store') }}" class="card-footer bg-brand-soft border-0 text-center small fw-semibold text-brand text-decoration-none py-2 rounded-bottom-2">
                     <i class="bi bi-grid me-1"></i> View All Products
                 </a>
             </div>
@@ -84,7 +84,7 @@
                     ? $banners->map(fn ($b) => ['title' => $b->title ?: 'Shop Smart, Live Better', 'text' => $b->sub_title ?: 'Discover the best products at unbeatable prices.', 'image' => $b->image_path, 'url' => $b->url ?: route('shop.front.store')])
                     : collect([['title' => 'Shop Smart, Live Better', 'text' => 'Discover the best products at unbeatable prices.', 'image' => null, 'url' => route('shop.front.store')]]);
             @endphp
-            <div id="heroCarousel" class="carousel slide sf-hero rounded-4 overflow-hidden shadow-sm h-100" data-bs-ride="carousel" data-bs-interval="5000">
+            <div id="heroCarousel" class="carousel slide sf-hero rounded-2 overflow-hidden shadow-sm h-100" data-bs-ride="carousel" data-bs-interval="5000">
                 <div class="carousel-inner h-100">
                     @foreach ($slides as $i => $slide)
                         @php
@@ -126,7 +126,7 @@
 
         {{-- Special offer --}}
         <div class="col-lg-2 d-none d-lg-block">
-            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden sf-offer">
+            <div class="card h-100 border-0 shadow-sm rounded-2 overflow-hidden sf-offer">
                 <div class="card-header bg-brand border-0 small fw-semibold py-3"><i class="bi bi-star-fill me-2"></i>Special Offer</div>
                 @if ($specialOffers->isNotEmpty())
                     <div id="offerCarousel" class="carousel slide flex-grow-1" data-bs-ride="carousel" data-bs-interval="4000">
@@ -173,7 +173,7 @@
             <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
                 @foreach ($categories as $cat)
                     <div class="col">
-                        <a href="{{ route('shop.front.category', $cat->slug) }}" class="card h-100 border-0 shadow-sm rounded-4 text-center text-decoration-none p-3 sf-lift">
+                        <a href="{{ route('shop.front.category', $cat->slug) }}" class="card h-100 border-0 shadow-sm rounded-2 text-center text-decoration-none p-3 sf-lift">
                             <span class="sf-cat-icon rounded-circle bg-brand-soft text-brand d-inline-flex align-items-center justify-content-center fs-3 mx-auto mb-2"><i class="bi {{ $cat->icon }}"></i></span>
                             <span class="small fw-semibold text-dark">{{ $cat->title }}</span>
                         </a>

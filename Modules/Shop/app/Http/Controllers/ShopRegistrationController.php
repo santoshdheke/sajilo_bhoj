@@ -32,7 +32,7 @@ class ShopRegistrationController extends Controller
 
     public function sendOtp(Request $request): JsonResponse
     {
-        $request->validate(['email' => 'required|email|max:255']);
+        $request->validate(['email' => 'required|email|max:255', 'owner_name' => 'nullable|string|max:255']);
 
         if (Company::withoutGlobalScopes()->where('email', $request->email)->exists()) {
             return response()->json(['success' => false, 'message' => 'This email is already registered to another workspace.'], 422);
@@ -48,7 +48,7 @@ class ShopRegistrationController extends Controller
         session()->forget('shop_otp_verified_email');
 
         try {
-            Mail::to($request->email)->send(new ShopOtpMail($otp, self::OTP_MINUTES));
+            Mail::to($request->email)->send(new ShopOtpMail($otp, self::OTP_MINUTES, $request->input('owner_name') ?: 'there'));
         } catch (\Throwable $e) {
             Log::error('ShopOtpMail failed', ['email' => $request->email, 'error' => $e->getMessage()]);
 

@@ -154,7 +154,7 @@
         sendBtn.addEventListener('click', function () {
             if (!email.value.trim()) { msg('sendMsg', 'Enter your email first.'); return; }
             sendBtn.disabled = true; msg('sendMsg', 'Sending...', true);
-            post(@json(route('shop.register.send_otp')), { email: email.value.trim() }).then(function (d) {
+            post(@json(route('shop.register.send_otp')), { email: email.value.trim(), owner_name: document.getElementById('owner_name').value.trim() }).then(function (d) {
                 msg('sendMsg', d.message, d.success);
                 if (d.success) { document.getElementById('otpBlock').classList.remove('d-none'); otp.focus(); }
             }).finally(function () { setTimeout(function () { sendBtn.disabled = false; sendBtn.textContent = 'Resend'; }, 15000); });

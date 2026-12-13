@@ -19,15 +19,15 @@ use Modules\Restaurant\Models\User;
  * the default Branch, website settings, starter menu, Table 1–4, kitchen columns,
  * Owner role + default roles and the owner User (restaurant database).
  *
- * Used by the public sign-up (the owner verifies their email before the workspace goes live)
- * and by Refer & Earn ("Add client restaurant": the referrer vouches for the owner, so the
- * workspace is live at once and the owner can sign in with the details they were given).
+ * Used by the public sign-up (the owner verified their email on the form) and by Refer & Earn
+ * ("Add client restaurant": the referrer vouches for the owner). Either way the owner's email
+ * counts as verified, so the workspace is live at once.
  */
 class RestaurantSignup
 {
     /**
      * @param  array{company_name: string, owner_name: string, owner_email: string, password: string, theme_color?: ?string}  $data
-     * @param  Company|null  $referrer  set for a client added through Refer & Earn (owner counts as verified)
+     * @param  Company|null  $referrer  set for a client added through Refer & Earn
      * @return User the owner
      */
     public static function create(array $data, string $domain, ?Company $referrer = null): User
@@ -48,7 +48,7 @@ class RestaurantSignup
             ]);
 
             return $company;
-        }, function (Company $company) use ($data, $referrer) {
+        }, function (Company $company) use ($data) {
             $branch = Branch::create([
                 'company_id' => $company->id,
                 'name'       => 'Main Branch',
@@ -79,9 +79,7 @@ class RestaurantSignup
                 'is_active'  => true,
             ]);
 
-            if ($referrer) {
-                $owner->forceFill(['email_verified_at' => now()])->save();
-            }
+            $owner->forceFill(['email_verified_at' => now()])->save();
 
             return $owner;
         });

@@ -85,6 +85,42 @@
         .sf-social-link { color: #fff; text-decoration: none; transition: color .15s, transform .15s; }
         .sf-social-link:hover { color: var(--primary); transform: translateY(-2px); }
         .sf-footer-wave { width: 52%; height: 150px; pointer-events: none; }
+
+
+.sf-catnav .nav-link {
+    color: rgba(255, 255, 255, .85);
+    font-weight: 500;
+    font-size: 14px;
+    white-space: nowrap;
+    border-radius: 6px;
+    transition: all .2s ease;
+}
+
+.sf-catnav .nav-link:hover,
+.sf-catnav .nav-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, .15);
+}
+
+.sf-catnav .dropdown-menu {
+    min-width: 220px;
+    max-height: 400px;
+    overflow-y: auto;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+.sf-catnav .dropdown-item {
+    padding: 9px 12px;
+    font-size: 14px;
+    border-radius: 5px;
+}
+
+.sf-catnav .dropdown-item:hover {
+    background: #f0f5f1;
+    color: #0f4d2f;
+}
+
     </style>
     @stack('css')
 </head>
@@ -168,17 +204,91 @@
     </div>
 
     {{-- ════ CATEGORY BAR ════ --}}
-    <nav class="bg-dark-brand sf-catnav">
-        <div class="container">
-            <ul class="nav flex-nowrap sf-scroll-x gap-1 py-2">
-                <li class="nav-item"><a class="nav-link px-3 {{ request()->routeIs('shop.front.home') ? 'active' : '' }}" href="{{ route('shop.front.home') }}"><i class="bi bi-house-door-fill me-1"></i> Home</a></li>
-                <li class="nav-item"><a class="nav-link px-3 {{ request()->routeIs('shop.front.store') ? 'active' : '' }}" href="{{ route('shop.front.store') }}"><i class="bi bi-grid me-1"></i> All Products</a></li>
-                @foreach ($allCategories->take(8) as $cat)
-                    <li class="nav-item"><a class="nav-link px-3 {{ request()->route('category') === $cat->slug ? 'active' : '' }}" href="{{ route('shop.front.category', $cat->slug) }}"><i class="bi {{ $cat->icon }} me-1"></i> {{ $cat->title }}</a></li>
-                @endforeach
-            </ul>
-        </div>
-    </nav>
+    
+<nav class="bg-dark-brand sf-catnav">
+    <div class="container">
+        <ul class="nav flex-nowrap sf-scroll-x gap-1 py-2">
+
+            {{-- All Products Dropdown --}}
+            <li class="nav-item dropdown">
+                <a class="nav-link px-3 dropdown-toggle {{ request()->routeIs('shop.front.store', 'shop.front.category') ? 'active' : '' }}"
+                   href="{{ route('shop.front.store') }}"
+                   role="button"
+                   data-bs-toggle="dropdown"
+                   aria-expanded="false">
+                    <i class="bi bi-grid-fill me-1"></i>
+                    All Products
+                </a>
+
+                <ul class="dropdown-menu shadow border-0">
+                    <li>
+                        <a class="dropdown-item" href="{{ route('shop.front.store') }}">
+                            <i class="bi bi-grid me-2"></i> All Products
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    @foreach ($allCategories as $cat)
+                        <li>
+                            <a class="dropdown-item"
+                               href="{{ route('shop.front.category', $cat->slug) }}">
+                                <i class="bi {{ $cat->icon ?: 'bi-tag' }} me-2"></i>
+                                {{ $cat->title }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </li>
+
+            {{-- Home --}}
+            <li class="nav-item">
+                <a class="nav-link px-3 {{ request()->routeIs('shop.front.home') ? 'active' : '' }}"
+                   href="{{ route('shop.front.home') }}">
+                    <i class="bi bi-house-door-fill me-1"></i> Home
+                </a>
+            </li>
+
+            {{-- Shop --}}
+            <li class="nav-item">
+                <a class="nav-link px-3 {{ request()->routeIs('shop.front.store') ? 'active' : '' }}"
+                   href="{{ route('shop.front.store') }}">
+                    <i class="bi bi-bag-fill me-1"></i> Shop
+                </a>
+            </li>
+
+            {{-- Offers --}}
+            <li class="nav-item">
+                <a class="nav-link px-3" href="#">
+                    <i class="bi bi-tags-fill me-1"></i> Offers
+                </a>
+            </li>
+
+            {{-- Blogs --}}
+            <li class="nav-item">
+                <a class="nav-link px-3" href="#">
+                    <i class="bi bi-journal-richtext me-1"></i> Blogs
+                </a>
+            </li>
+
+            {{-- About --}}
+            <li class="nav-item">
+                <a class="nav-link px-3" href="#">
+                    <i class="bi bi-info-circle-fill me-1"></i> About
+                </a>
+            </li>
+
+            {{-- Contact --}}
+            <li class="nav-item">
+                <a class="nav-link px-3" href="#">
+                    <i class="bi bi-telephone-fill me-1"></i> Contact
+                </a>
+            </li>
+
+        </ul>
+    </div>
+</nav>
+
 </header>
 
 {{-- ════ MOBILE MENU ════ --}}
