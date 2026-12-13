@@ -175,6 +175,9 @@
             @if (session('status'))
                 <div class="alert alert-success d-inline-block mt-4 mb-0">{{ session('status') }}</div>
             @endif
+            @if (session('error'))
+                <div class="alert alert-warning d-inline-block mt-4 mb-0">{{ session('error') }}</div>
+            @endif
             @if ($errors->any())
                 <div class="alert alert-danger d-inline-block mt-4 mb-0">{{ $errors->first() }}</div>
             @endif

@@ -14,10 +14,12 @@ use Modules\Restaurant\Http\Controllers\Admin\ReferralController;
 use Modules\Restaurant\Http\Controllers\Admin\SupplierController;
 use Modules\Restaurant\Http\Controllers\Admin\TableController;
 use Modules\Restaurant\Http\Controllers\Admin\MenuController;
+use Modules\Restaurant\Http\Controllers\Admin\MessageController;
 use Modules\Restaurant\Http\Controllers\Admin\MobileAppController;
 use Modules\Restaurant\Http\Controllers\Admin\NavMenuItemController;
 use Modules\Restaurant\Http\Controllers\Admin\ProfileController;
 use Modules\Restaurant\Http\Controllers\Admin\ReportController;
+use Modules\Restaurant\Http\Controllers\Admin\SearchController;
 use Modules\Restaurant\Http\Controllers\Admin\SettingController;
 use Modules\Restaurant\Http\Controllers\Admin\SubscriptionController;
 use Modules\Restaurant\Http\Controllers\Admin\RoleController;
@@ -82,6 +84,11 @@ Route::middleware('permission:tables.manage')->group(function () {
     Route::patch('bookings/{booking}/status', [TableController::class, 'updateBookingStatus'])->name('booking.status');
     Route::delete('bookings/{booking}', [TableController::class, 'destroyBooking'])->name('booking.destroy');
 
+    // Messages from the website's Contact page
+    Route::get('messages', [MessageController::class, 'index'])->name('message.index');
+    Route::patch('messages/{message}/read', [MessageController::class, 'read'])->name('message.read');
+    Route::delete('messages/{message}', [MessageController::class, 'destroy'])->name('message.destroy');
+
     // Rooms
     Route::post('rooms', [TableController::class, 'storeRoom'])->name('room.store');
     Route::put('rooms/{room}', [TableController::class, 'updateRoom'])->name('room.update');
@@ -96,6 +103,9 @@ Route::middleware('permission:tables.manage')->group(function () {
     Route::post('chairs', [TableController::class, 'storeChair'])->name('chair.store');
     Route::delete('chairs/{chair}', [TableController::class, 'destroyChair'])->name('chair.destroy');
 });
+
+// Header search: the controller only returns what the person may open.
+Route::get('search', SearchController::class)->name('search');
 
 Route::middleware('permission:orders.manage')->group(function () {
     Route::get('orders', [OrderController::class, 'index'])->name('order.index');

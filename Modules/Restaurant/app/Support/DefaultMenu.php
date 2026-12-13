@@ -12,9 +12,14 @@ use Illuminate\Support\Str;
  * Starter menu every new restaurant gets, so its storefront is not empty on day one.
  * Each category has a photo (public/restaurant/frontend/img/categories); items have none.
  * The photo is copied into storage so the owner can replace or delete it like any upload.
+ *
+ * Only the first ITEMS_PER_CATEGORY dishes of each category are added: every new restaurant, whatever plan it
+ * picks afterwards, must start below the smallest plan's item limit (Starter: 25) with room for its own dishes.
  */
 class DefaultMenu
 {
+    private const ITEMS_PER_CATEGORY = 2;
+
     /** image file => [category name, description, [[item, price], ...]] */
     public const MENU = [
         'noodles' => ['Noodles', 'Wok-tossed noodles with fresh vegetables.', [
@@ -67,7 +72,7 @@ class DefaultMenu
                 'is_active'   => true,
             ]);
 
-            foreach ($items as $i => [$itemName, $price]) {
+            foreach (array_slice($items, 0, self::ITEMS_PER_CATEGORY) as $i => [$itemName, $price]) {
                 MenuItem::create([
                     'menu_category_id' => $category->id,
                     'name'             => $itemName,

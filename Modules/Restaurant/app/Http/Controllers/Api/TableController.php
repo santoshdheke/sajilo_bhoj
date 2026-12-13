@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Restaurant\Models\FloorTable;
 use Modules\Restaurant\Models\Order;
 use Modules\Restaurant\Models\Room;
+use Modules\Restaurant\Support\OrderStatus;
 
 /** Rooms of the staff member's branch with their tables (for picking a table when taking an order). */
 class TableController extends Controller
@@ -16,7 +17,7 @@ class TableController extends Controller
     {
         // The open order of each table (latest one that isn't served or cancelled).
         $openOrders = Order::whereNotNull('table_id')
-            ->whereNotIn('status', OrderController::CLOSED_STATUSES)
+            ->whereNotIn('status', OrderStatus::CLOSED)
             ->latest('id')->get(['id', 'order_no', 'table_id', 'status', 'grand_total'])
             ->unique('table_id')->keyBy('table_id');
 

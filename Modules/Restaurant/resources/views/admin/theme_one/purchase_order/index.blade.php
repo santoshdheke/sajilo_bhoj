@@ -47,7 +47,7 @@
 
                 <div class="text-end mt-3 pt-2 border-top">
                     <span class="text-muted me-2">Total:</span>
-                    <span class="fw-bold fs-5" id="poTotal">NRS 0.00</span>
+                    <span class="fw-bold fs-5" id="poTotal">{{ $currencySymbol }} 0.00</span>
                 </div>
             </div>
             <div class="modal-footer">
@@ -93,7 +93,7 @@
                         <td><span class="fw-semibold">{{ $po->invoice_no }}</span></td>
                         <td class="text-muted">{{ $po->supplier->name ?? '—' }}</td>
                         <td class="text-center">{{ $po->items->count() }}</td>
-                        <td class="text-end fw-semibold">NRS {{ number_format($po->total_amount, 2) }}</td>
+                        <td class="text-end fw-semibold">{{ $currencySymbol }} {{ number_format($po->total_amount, 2) }}</td>
                         <td class="text-center">
                             @php $badge = ['pending'=>'status-pending','ordered'=>'status-progress','received'=>'status-ready','cancelled'=>'status-cancelled'][$po->status] ?? 'status-pending'; @endphp
                             @if($po->status === 'received' || $po->status === 'cancelled')
@@ -130,6 +130,7 @@
 @push('js')
 <script>
 const CSRF = '{{ csrf_token() }}';
+const CURRENCY = @json($currencySymbol);
 const _poModal = new bootstrap.Modal(document.getElementById('poModal'));
 const _poViewModal = new bootstrap.Modal(document.getElementById('poViewModal'));
 const STATUS_BADGE = {pending:'status-pending', ordered:'status-progress', received:'status-ready', cancelled:'status-cancelled'};
@@ -154,7 +155,7 @@ function lineRowHtml(seq) {
         <div class="col-md-2">
             <input type="number" step="0.01" min="0" class="form-control form-control-sm line-price" placeholder="Unit price">
         </div>
-        <div class="col-md-2 text-end line-subtotal">NRS 0.00</div>
+        <div class="col-md-2 text-end line-subtotal">{{ $currencySymbol }} 0.00</div>
         <div class="col-md-1 text-end">
             <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLine(this)"><i class="bi bi-x-lg"></i></button>
         </div>
@@ -189,7 +190,7 @@ function removeLine(btn) {
 function recalcLine(row) {
     const qty = parseFloat(row.querySelector('.line-qty').value) || 0;
     const price = parseFloat(row.querySelector('.line-price').value) || 0;
-    row.querySelector('.line-subtotal').textContent = 'NRS ' + (qty * price).toFixed(2);
+    row.querySelector('.line-subtotal').textContent = CURRENCY + ' ' + (qty * price).toFixed(2);
     recalcTotal();
 }
 
@@ -200,7 +201,7 @@ function recalcTotal() {
         const price = parseFloat(row.querySelector('.line-price').value) || 0;
         total += qty * price;
     });
-    document.getElementById('poTotal').textContent = 'NRS ' + total.toFixed(2);
+    document.getElementById('poTotal').textContent = CURRENCY + ' ' + total.toFixed(2);
 }
 
 document.getElementById('poAddLineBtn').addEventListener('click', addLine);
@@ -212,7 +213,7 @@ function openPoAdd() {
     document.getElementById('poInvoice').value = '';
     document.getElementById('poStatus').selectedIndex = 0;
     document.getElementById('poLines').innerHTML = '';
-    document.getElementById('poTotal').textContent = 'NRS 0.00';
+    document.getElementById('poTotal').textContent = CURRENCY + ' 0.00';
     lineSeq = 0;
     addLine();
     _poModal.show();
@@ -275,8 +276,8 @@ function viewPo(po) {
             <td>${it.inventory_item?.name ?? '—'}</td>
             <td class="text-muted">${it.inventory_item?.unit ?? ''}</td>
             <td class="text-end">${Number(it.quantity).toFixed(2)}</td>
-            <td class="text-end">NRS ${Number(it.unit_price).toFixed(2)}</td>
-            <td class="text-end fw-semibold">NRS ${Number(it.subtotal).toFixed(2)}</td>
+            <td class="text-end">${CURRENCY} ${Number(it.unit_price).toFixed(2)}</td>
+            <td class="text-end fw-semibold">${CURRENCY} ${Number(it.subtotal).toFixed(2)}</td>
         </tr>`).join('');
 
     document.getElementById('poViewBody').innerHTML = `
@@ -293,7 +294,7 @@ function viewPo(po) {
         </div>
         <div class="text-end pt-2 border-top">
             <span class="text-muted me-2">Total:</span>
-            <span class="fw-bold fs-5">NRS ${Number(po.total_amount).toFixed(2)}</span>
+            <span class="fw-bold fs-5">${CURRENCY} ${Number(po.total_amount).toFixed(2)}</span>
         </div>`;
     _poViewModal.show();
 }

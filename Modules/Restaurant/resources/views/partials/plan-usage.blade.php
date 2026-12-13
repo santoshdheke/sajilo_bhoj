@@ -10,10 +10,10 @@
     $puState   = $puLimit === null ? '' : ($puUsed >= $puLimit ? 'full' : ($puUsed >= 0.8 * $puLimit ? 'near' : ''));
 @endphp
 @if ($puLimit !== null)
-<span class="plan-usage {{ $puState }}" title="{{ $puCompany?->currentPlan()?->name }} plan limit">
+<span class="plan-usage {{ $puState }}" data-key="{{ $key }}" data-limit="{{ $puLimit }}" title="{{ $puCompany?->currentPlan()?->name }} plan limit">
     <i class="bi {{ $puState === 'full' ? 'bi-exclamation-circle-fill' : 'bi-pie-chart-fill' }}"></i>
-    <strong>{{ number_format($puUsed) }} / {{ number_format($puLimit) }}</strong> {{ $puLabel }}
-    @if ($puState === 'full')<span class="pu-note">· limit reached, upgrade to add more</span>@endif
+    <strong><span class="pu-used">{{ number_format($puUsed) }}</span> / {{ number_format($puLimit) }}</strong> {{ $puLabel }}
+    <span class="pu-note" @if ($puState !== 'full') hidden @endif>· limit reached, upgrade to add more</span>
 </span>
 @once
 <style>

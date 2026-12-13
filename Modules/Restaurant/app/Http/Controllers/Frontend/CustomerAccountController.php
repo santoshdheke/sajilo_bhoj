@@ -13,6 +13,7 @@ use Modules\Restaurant\Models\Customer;
 use Modules\Restaurant\Models\FloorTable;
 use Modules\Restaurant\Models\Order;
 use Modules\Restaurant\Models\TableBooking;
+use Modules\Restaurant\Support\LocalTime;
 
 /**
  * The website customer's account: overview, orders, table bookings, profile and password.
@@ -38,7 +39,7 @@ class CustomerAccountController extends Controller
             ],
             'activeOrders' => (clone $orders)->with('items')->whereIn('status', self::ACTIVE)->latest()->limit(3)->get(),
             'recentOrders' => (clone $orders)->with('items')->latest()->limit(4)->get(),
-            'nextBooking'  => $this->bookingQuery($customer)->whereDate('booking_date', '>=', today())
+            'nextBooking'  => $this->bookingQuery($customer)->whereDate('booking_date', '>=', LocalTime::today())
                 ->where('status', '!=', 'cancelled')->orderBy('booking_date')->orderBy('booking_time')->first(),
         ]);
     }
@@ -85,7 +86,7 @@ class CustomerAccountController extends Controller
     {
         $customer = $this->customer();
         $all      = $this->bookingQuery($customer)->with('floorTable.room')->orderByDesc('booking_date')->orderByDesc('booking_time')->limit(50)->get();
-        [$upcoming, $past] = $all->partition(fn ($b) => $b->booking_date->gte(today()) && $b->status !== 'cancelled');
+        [$upcoming, $past] = $all->partition(fn ($b) => $b->booking_date->toDateString() >= LocalTime::today() && $b->status !== 'cancelled');
 
         return view('restaurant::frontend.theme_one.account.bookings', [
             'customer' => $customer,

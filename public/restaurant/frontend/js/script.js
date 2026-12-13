@@ -37,18 +37,6 @@ $(function () {
     }
   });
 
-  /* ── Forms ── */
-  $('#bookingForm').on('submit', function (e) {
-    e.preventDefault();
-    alert('Your booking request has been sent successfully.');
-    this.reset();
-  });
-  $('#contactForm').on('submit', function (e) {
-    e.preventDefault();
-    alert('Thanks for contacting SajiloBhoj. We will reach out soon.');
-    this.reset();
-  });
-
   /* ── Close sidebar/cart on Escape ── */
   $(document).on('keydown', function (e) {
     if (e.key === 'Escape') {

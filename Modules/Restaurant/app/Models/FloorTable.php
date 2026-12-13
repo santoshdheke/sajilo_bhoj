@@ -18,6 +18,9 @@ class FloorTable extends Model
 
     protected $fillable = ['branch_id', 'room_id', 'table_no', 'name', 'capacity', 'qr_code', 'pos_x', 'pos_y', 'description', 'status'];
 
+    /** The page scripts read `name` from the JSON (see name() below). */
+    protected $appends = ['name'];
+
     public function room(): BelongsTo
     {
         return $this->belongsTo(Room::class);
@@ -46,7 +49,7 @@ class FloorTable extends Model
     public function todayBookings(): HasMany
     {
         return $this->hasMany(TableBooking::class, 'table_id')
-                    ->whereDate('booking_date', today())
+                    ->whereDate('booking_date', \Modules\Restaurant\Support\LocalTime::today())
                     ->whereIn('status', ['pending', 'confirmed'])
                     ->orderBy('booking_time');
     }
@@ -61,6 +64,12 @@ class FloorTable extends Model
             get: fn () => $this->table_no,
             set: fn ($value) => ['table_no' => $value],
         );
+    }
+
+    /** How many guests fit: its chairs on the floor plan, or the capacity when none are drawn. */
+    public function seats(): int
+    {
+        return $this->chairs->count() ?: (int) $this->capacity;
     }
 
     public function getStatusColorAttribute(): string

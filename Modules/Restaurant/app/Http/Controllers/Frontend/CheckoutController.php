@@ -5,6 +5,7 @@ namespace Modules\Restaurant\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use Modules\Restaurant\Models\FloorTable;
 use Modules\Restaurant\Models\Order;
+use Modules\Restaurant\Support\Bookings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ class CheckoutController extends Controller
     {
         $data = $request->validate([
             'order_type'        => 'required|in:dine_in,takeaway,delivery',
-            'table_id'          => 'nullable|exists:restaurant.tables,id',
+            'table_id'          => ['nullable', Bookings::tableRule()],
             'customer_name'     => 'required|string|max:100',
             'phone'             => 'nullable|string|max:20',
             'notes'             => 'nullable|string|max:500',

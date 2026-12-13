@@ -309,7 +309,7 @@
             </div>
             <div class="mi-search">
                 <i class="bi bi-search"></i>
-                <input class="form-control" id="itemSearch" placeholder="Search items…">
+                <input class="form-control" id="itemSearch" placeholder="Search items…" value="{{ request('search') }}">
             </div>
         </div>
 
@@ -471,6 +471,7 @@ function refreshCounts() {
     });
     const all = document.querySelector('[data-count="all"]');
     if (all) all.textContent = total;
+    setPlanUsage('items', total);
 }
 function placeRow(d) {
     const sec = sectionOf(d.menu_category_id);
@@ -480,10 +481,10 @@ function placeRow(d) {
     sec.querySelector('.mi-list').insertBefore(li, sec.querySelector('.mi-empty-row'));
     return li;
 }
-function flash(li) {
+function flash(li, scroll = true) {
     if (!li) return;
     li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash');
-    li.scrollIntoView({behavior: 'smooth', block: 'center'});
+    if (scroll) li.scrollIntoView({behavior: 'smooth', block: 'center'});
 }
 
 /* ════════ Filter: category chips + search ════════ */
@@ -600,7 +601,7 @@ document.getElementById('addSaveBtn').addEventListener('click', async () => {
 
     const li = placeRow(data);
     applyFilter();
-    flash(li);
+    flash(li, false); // the form keeps its place, so the next dish can be typed right away
     // Keep the category picked so several dishes can be added in a row
     ['addName', 'addPrice', 'addDesc'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('addAvailable').checked = true;

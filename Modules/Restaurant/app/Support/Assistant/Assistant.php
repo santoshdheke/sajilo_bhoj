@@ -6,6 +6,7 @@ use Anthropic\Beta\Messages\BetaToolUseBlock;
 use Anthropic\Client;
 use Modules\Restaurant\Models\Setting;
 use Modules\Restaurant\Models\User;
+use Modules\Restaurant\Support\LocalTime;
 use Modules\Restaurant\Support\Tenancy;
 
 /**
@@ -91,7 +92,7 @@ class Assistant
             ['type' => 'text', 'text' => self::INSTRUCTIONS . "\n\n" . $guide, 'cacheControl' => ['type' => 'ephemeral']],
             ['type' => 'text', 'text' => "Restaurant: {$name}\n"
                 . "Signed-in person: {$this->user->name} (role: " . ($this->user->role?->name ?? 'none') . ")\n"
-                . 'Now: ' . now()->format('l, d M Y h:i A') . ' (' . config('app.timezone') . ")\n"
+                . 'Now: ' . LocalTime::now()->format('l, d M Y h:i A') . ' (' . LocalTime::zone() . ")\n"
                 . 'Data look-ups available to this person: ' . (implode(', ', array_column((new AssistantTools($this->user))->definitions(), 'name')) ?: 'none') . '.'],
         ];
     }

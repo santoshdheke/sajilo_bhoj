@@ -7,8 +7,8 @@
     $stats = [
         ['green',  'Total Tables', \Modules\Restaurant\Models\FloorTable::count(), '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="6" width="18" height="3.4" rx="1"/><rect x="5" y="9" width="2.4" height="10" rx=".8"/><rect x="16.6" y="9" width="2.4" height="10" rx=".8"/><rect x="5" y="13" width="14" height="2" rx=".6" opacity=".6"/></svg>'],
         ['blue',   'Orders',       \Modules\Restaurant\Models\Order::count(),      '<i class="bi bi-cart3"></i>'],
-        ['orange', 'Menu Items',   \Modules\Restaurant\Models\MenuItem::count(),   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h1.6v6h1.2V2h1.6v6h1.2V2h1.6v7a3 3 0 0 1-2.4 2.9V22H7.6V11.9A3 3 0 0 1 5 9z"/><path d="M17.5 2c-2 0-3.5 3-3.5 6.5 0 2.4 1 4 2.3 4.4V22h2.4v-9.1C20 12.5 21 10.9 21 8.5 21 5 19.5 2 17.5 2z"/></svg>'],
-        ['purple', 'Staff',        \Modules\Restaurant\Models\User::count(),       '<i class="bi bi-people-fill"></i>'],
+        ['orange', 'Menu Items',   \Modules\Restaurant\Models\MenuItem::whereHas('category')->count(),   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h1.6v6h1.2V2h1.6v6h1.2V2h1.6v7a3 3 0 0 1-2.4 2.9V22H7.6V11.9A3 3 0 0 1 5 9z"/><path d="M17.5 2c-2 0-3.5 3-3.5 6.5 0 2.4 1 4 2.3 4.4V22h2.4v-9.1C20 12.5 21 10.9 21 8.5 21 5 19.5 2 17.5 2z"/></svg>'],
+        ['purple', 'Staff',        \Modules\Restaurant\Models\User::where('company_id', $user->company_id)->count(),       '<i class="bi bi-people-fill"></i>'],
     ];
 @endphp
 
@@ -144,7 +144,7 @@
                         <label class="form-label">Account Created</label>
                         <div class="pf-field">
                             <i class="bi bi-calendar3"></i>
-                            <input type="text" class="form-control" value="{{ $user->created_at->format('d M Y, h:i A') }}" disabled>
+                            <input type="text" class="form-control" value="{{ \Modules\Restaurant\Support\LocalTime::format($user->created_at) }}" disabled>
                         </div>
                     </div>
                 </div>

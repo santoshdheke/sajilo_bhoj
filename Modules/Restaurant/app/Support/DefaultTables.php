@@ -31,7 +31,7 @@ class DefaultTables
                 'room_id'   => $room->id,
                 'table_no'  => $tableNo,
                 'capacity'  => count(self::CHAIR_SIDES),
-                'pos_x'     => 80 + 140 * $i++, // one row on the floor plan, like the demo data
+                'pos_x'     => 80 + 170 * $i++, // one row on the floor plan, like the demo data
                 'pos_y'     => 80,
                 'status'    => 'available',
             ]);

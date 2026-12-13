@@ -317,7 +317,7 @@
                 <label class="form-label fw-semibold">Order items</label>
                 <div id="newItemsWrap" class="d-flex flex-column gap-2"></div>
                 <div class="chosen-empty" id="chosenEmpty">Tap a dish above to add it.</div>
-                <div class="chosen-total d-none mb-3" id="chosenTotal"><span>Total</span><span id="chosenTotalVal"></span></div>
+                <div class="chosen-total d-none mb-3" id="chosenTotal"><span>Total{{ $taxPercent > 0 ? ' incl. ' . \Modules\Restaurant\Support\Tax::label($taxPercent) : '' }}</span><span id="chosenTotalVal"></span></div>
 
                 <div>
                     <label class="form-label fw-semibold">Notes <small class="text-muted fw-normal">(optional)</small></label>
@@ -492,8 +492,8 @@ function openOrder(id) {
     document.getElementById('modalItemsList').innerHTML = d.items.map(item => `
         <div class="modal-item-row">
             <div class="modal-item-qty">${item.quantity}×</div>
-            <div class="modal-item-name">${item.name}</div>
-            ${item.note ? `<span class="modal-item-note">${item.note}</span>` : ''}
+            <div class="modal-item-name">${kdsEsc(item.name)}</div>
+            ${item.note ? `<span class="modal-item-note">${kdsEsc(item.note)}</span>` : ''}
         </div>`).join('');
 
     // Move-to buttons (all columns except current)
@@ -555,7 +555,8 @@ function deleteOrder(id) {
 
 /* ════════════ New order: pick dishes from the menu ════════════ */
 const KDS_SYMBOL = @json(\Modules\Restaurant\Support\Money::symbol($currency));
-const kdsMoney = n => KDS_SYMBOL + ' ' + (Number(n) || 0).toLocaleString('en-US', {maximumFractionDigits: 2});
+const kdsMoney = n => KDS_SYMBOL + ' ' + (Number(n) || 0).toLocaleString('en-US', {minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2});
+const KDS_TAX = @json($taxPercent);
 const kdsEsc   = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function refreshChosen() {
@@ -564,7 +565,7 @@ function refreshChosen() {
     rows.forEach(r => total += Number(r.dataset.price) * (parseInt(r.querySelector('.q').value) || 1));
     document.getElementById('chosenEmpty').classList.toggle('d-none', rows.length > 0);
     document.getElementById('chosenTotal').classList.toggle('d-none', rows.length === 0);
-    document.getElementById('chosenTotalVal').textContent = kdsMoney(total);
+    document.getElementById('chosenTotalVal').textContent = kdsMoney(total + Math.round(total * KDS_TAX + 1e-6) / 100);
 }
 
 // Tapping a dish adds it, or bumps its qty if it's already in the order.

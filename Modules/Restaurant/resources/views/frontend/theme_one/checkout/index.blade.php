@@ -71,11 +71,17 @@
                         <hr>
                         <div class="cart-total-row">
                             <span class="text-muted">Subtotal</span>
-                            <span id="sumSubtotal" class="fw-semibold">NRS 0</span>
+                            <span id="sumSubtotal" class="fw-semibold"></span>
                         </div>
+                        @if ($taxPercent > 0)
+                        <div class="cart-total-row">
+                            <span class="text-muted">{{ \Modules\Restaurant\Support\Tax::label($taxPercent) }}</span>
+                            <span id="sumTax" class="fw-semibold"></span>
+                        </div>
+                        @endif
                         <div class="cart-total-row" style="margin-bottom:10px;">
                             <span class="fw-bold" style="font-size:1.05rem;">Total</span>
-                            <strong id="sumTotal">NRS 0</strong>
+                            <strong id="sumTotal"></strong>
                         </div>
                         <button type="submit" class="btn btn-sb-primary w-100 rounded-3" id="placeOrderBtn">
                             <i class="bi bi-bag-check me-1"></i>Place Order
@@ -95,10 +101,6 @@ function toggleTableField() {
     const isDineIn = document.getElementById('orderType').value === 'dine_in';
     document.getElementById('tableField').style.display = isDineIn ? '' : 'none';
     document.getElementById('tableId').required = isDineIn;
-}
-
-function cartSubtotal(cart) {
-    return cart.reduce((s, i) => s + i.price * i.qty, 0);
 }
 
 function renderCheckout() {
@@ -127,10 +129,11 @@ function renderCheckout() {
 }
 
 function updateTotals() {
-    const cart = getCart();
-    const subtotal = cartSubtotal(cart);
+    const { subtotal, tax, total } = cartTotals(getCart());
     document.getElementById('sumSubtotal').textContent = money(subtotal);
-    document.getElementById('sumTotal').textContent    = money(subtotal);
+    document.getElementById('sumTotal').textContent    = money(total);
+    const taxEl = document.getElementById('sumTax');
+    if (taxEl) taxEl.textContent = money(tax);
 }
 
 document.getElementById('orderType').addEventListener('change', toggleTableField);
@@ -161,7 +164,7 @@ document.getElementById('checkoutForm').addEventListener('submit', async (e) => 
 
     const res = await fetch('{{ route("frontend.checkout.store") }}', {
         method: 'POST',
-        headers: {'Content-Type':'application/json','X-CSRF-TOKEN':CSRF},
+        headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':CSRF},
         body: JSON.stringify(payload),
         redirect: 'follow',
     });

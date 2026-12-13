@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use Modules\Restaurant\Models\FloorTable;
 use Modules\Restaurant\Models\MenuItem;
 use Modules\Restaurant\Models\Order;
-use Modules\Restaurant\Models\Setting;
+use Modules\Restaurant\Support\Bookings;
+use Modules\Restaurant\Support\LocalTime;
 use Modules\Restaurant\Support\Money;
-use Modules\Restaurant\Support\Tenancy;
+use Modules\Restaurant\Support\OrderStatus;
+use Modules\Restaurant\Support\Tax;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -39,11 +42,11 @@ class OrderController extends Controller
         $orders = $query->paginate(15)->withQueryString();
 
         $stats = [
-            'today'     => Order::whereDate('created_at', today())->count(),
+            'today'     => Order::whereBetween('created_at', LocalTime::day())->count(),
             'pending'   => Order::where('status', 'pending')->count(),
-            'preparing' => Order::where('status', 'preparing')->count(),
+            'kitchen'   => Order::whereNotIn('status', ['pending', ...OrderStatus::CLOSED])->count(),
             'served'    => Order::where('status', 'served')->count(),
-            'revenue'   => Order::whereDate('created_at', today())->where('status', 'served')->sum('grand_total'),
+            'revenue'   => Order::whereBetween('created_at', LocalTime::day())->where('status', 'served')->sum('grand_total'),
         ];
 
         $tables = FloorTable::orderBy('table_no')->get(['id', 'table_no']);
@@ -59,16 +62,17 @@ class OrderController extends Controller
                 'cat'   => $i->category->name,
                 'img'   => $i->category->imageUrl(),
             ])->values();
-        $companyId = Tenancy::company()?->id;
-        $symbol    = Money::symbol(($companyId ? Setting::getValue($companyId, 'currency') : null) ?: 'NPR');
+        $symbol     = Money::symbol(Money::code());
+        $taxPercent = Tax::percent();
+        $statuses   = collect(OrderStatus::all())->map(fn ($s) => $s + ['badge' => OrderStatus::badge($s['slug'])])->keyBy('slug');
 
-        return view('restaurant::admin.theme_one.order.index', compact('orders', 'stats', 'tables', 'menuItems', 'symbol'));
+        return view('restaurant::admin.theme_one.order.index', compact('orders', 'stats', 'tables', 'menuItems', 'symbol', 'taxPercent', 'statuses'));
     }
 
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'table_id'             => 'nullable|exists:restaurant.tables,id',
+            'table_id'             => ['nullable', Bookings::tableRule()],
             'customer_name'        => 'nullable|string|max:100',
             'order_type'           => 'required|in:dine_in,takeaway,delivery',
             'notes'                => 'nullable|string|max:500',
@@ -123,7 +127,7 @@ class OrderController extends Controller
 
     public function updateStatus(Request $request, Order $order): JsonResponse
     {
-        $request->validate(['status' => 'required|in:pending,preparing,ready,served,cancelled']);
+        $request->validate(['status' => ['required', 'string', Rule::in(OrderStatus::slugs())]]);
         $order->update(['status' => $request->status]);
         return response()->json(['success' => true, 'status' => $order->status]);
     }

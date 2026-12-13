@@ -24,7 +24,7 @@
             <div class="bk-row">
                 <div class="bk-date"><span>{{ $b->booking_date->format('M') }}</span><b>{{ $b->booking_date->format('d') }}</b></div>
                 <div style="min-width:0;">
-                    <div class="t">{{ $b->booking_date->isToday() ? 'Today' : ($b->booking_date->isTomorrow() ? 'Tomorrow' : $b->booking_date->format('l')) }}, {{ $b->time_formatted }}</div>
+                    <div class="t">{{ $b->booking_date->toDateString() === \Modules\Restaurant\Support\LocalTime::today() ? 'Today' : ($b->booking_date->toDateString() === \Modules\Restaurant\Support\LocalTime::now()->addDay()->toDateString() ? 'Tomorrow' : $b->booking_date->format('l')) }}, {{ $b->time_formatted }}</div>
                     <div class="m">
                         <span><i class="bi bi-grid-3x3-gap"></i> {{ $b->floorTable?->table_no }}{{ $b->floorTable?->room ? ' · ' . $b->floorTable->room->name : '' }}</span>
                         <span><i class="bi bi-people"></i> {{ $b->party_size }} {{ \Illuminate\Support\Str::plural('guest', $b->party_size) }}</span>

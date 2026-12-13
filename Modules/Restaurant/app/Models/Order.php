@@ -4,6 +4,10 @@ namespace Modules\Restaurant\Models;
 
 use Modules\Restaurant\Models\Concerns\BelongsToBranch;
 use Modules\Restaurant\Models\Concerns\BelongsToCompany;
+use Modules\Restaurant\Support\OrderNumber;
+use Modules\Restaurant\Support\OrderStatus;
+use Modules\Restaurant\Support\TableOccupancy;
+use Modules\Restaurant\Support\Tax;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,13 +22,14 @@ class Order extends Model
 
     protected $fillable = [
         'company_id', 'branch_id', 'table_id', 'customer_id', 'order_no',
-        'customer_name', 'order_type', 'subtotal', 'discount', 'tax',
+        'customer_name', 'order_type', 'subtotal', 'discount', 'tax_percent', 'tax',
         'grand_total', 'status', 'created_by', 'notes',
     ];
 
     protected $casts = [
         'subtotal'    => 'float',
         'discount'    => 'float',
+        'tax_percent' => 'float',
         'tax'         => 'float',
         'grand_total' => 'float',
     ];
@@ -33,13 +38,33 @@ class Order extends Model
     {
         static::creating(function (Order $order) {
             if (! $order->order_no) {
-                $order->order_no = 'ORD-' . str_pad((string) (static::withoutGlobalScopes()->max('id') + 1), 4, '0', STR_PAD_LEFT);
+                $order->order_no = OrderNumber::next((int) $order->company_id);
             }
+            $order->tax_percent ??= Tax::percent((int) $order->company_id);
 
             if (! $order->created_by && auth()->check()) {
                 $order->created_by = auth()->id();
             }
         });
+
+        static::created(fn (Order $order) => TableOccupancy::occupy($order));
+
+        static::updated(function (Order $order) {
+            $wasClosed = in_array($order->getOriginal('status'), OrderStatus::CLOSED, true);
+            $moved     = $order->wasChanged('table_id') || $order->wasChanged('order_type');
+
+            if ($moved) {
+                TableOccupancy::release($order->getOriginal('table_id'));
+            }
+            if ($moved || ($order->wasChanged('status') && $wasClosed)) {
+                TableOccupancy::occupy($order);
+            }
+            if ($order->wasChanged('status') && $order->status === 'cancelled') {
+                TableOccupancy::release($order->table_id);
+            }
+        });
+
+        static::deleted(fn (Order $order) => TableOccupancy::release($order->table_id));
     }
 
     public function table(): BelongsTo
@@ -82,9 +107,10 @@ class Order extends Model
     {
         // items() excludes cancelled lines, so they don't count towards the bill.
         $subtotal = (float) $this->items()->sum(DB::raw('quantity * price'));
-        $grandTotal = max(0, $subtotal - $this->discount + $this->tax);
+        $taxable = max(0, $subtotal - $this->discount);
+        $tax = Tax::amount($taxable, (float) $this->tax_percent);
 
-        $this->update(['subtotal' => $subtotal, 'grand_total' => $grandTotal]);
+        $this->update(['subtotal' => $subtotal, 'tax' => $tax, 'grand_total' => round($taxable + $tax, 2)]);
     }
 
     public function getOrderTypeLabelAttribute(): string

@@ -160,6 +160,7 @@ class RestaurantServiceProvider extends ModuleServiceProvider
                  ->with('socialLinks', SocialLinks::forCompany($company?->id))
                  ->with('currencyCode', $settings['currency'] ?: 'NPR')
                  ->with('currencySymbol', Money::symbol($settings['currency'] ?: 'NPR'))
+                 ->with('taxPercent', (float) $settings['tax_percent'])
                  ->with($this->brand($company, $settings['restaurant_name'] ?? ''));
         });
 
@@ -173,7 +174,8 @@ class RestaurantServiceProvider extends ModuleServiceProvider
             $company = Tenancy::company();
             $name    = $company ? Setting::getValue($company->id, 'restaurant_name', '') : '';
 
-            $view->with('themeColor', $themeColor)->with($this->brand($company, $name));
+            $view->with('themeColor', $themeColor)->with('currencySymbol', Money::symbol(Money::code()))
+                 ->with($this->brand($company, $name));
         });
     }
 

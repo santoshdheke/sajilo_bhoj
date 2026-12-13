@@ -2,6 +2,7 @@
 
 namespace Modules\Restaurant\Http\Middleware;
 
+use Modules\Restaurant\Models\Role;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,6 +27,18 @@ class EnsureUserHasPermission
             if ($user->hasPermission($permission)) {
                 return $next($request);
             }
+        }
+
+        // The role allows it but the plan doesn't (an Owner on a small plan): say so instead of "no permission".
+        $locked = collect($permissions)->first(fn ($p) => $user->role?->hasPermission($p));
+        if ($locked) {
+            $section = Role::PERMISSIONS[$locked] ?? 'This section';
+            $message = "{$section} is not included in your {$user->company?->currentPlan()?->name} plan. Choose a bigger plan to use it.";
+
+            if (! $request->expectsJson() && $request->isMethod('GET') && $user->hasPermission('users.manage')) {
+                return redirect()->route('admin.subscription.choose')->with('error', $message);
+            }
+            abort(403, $message);
         }
 
         abort(403, 'You do not have permission to access this section.');

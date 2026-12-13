@@ -82,7 +82,7 @@
     <div class="cart-modal-head">
         <div>
             <h5><i class="bi bi-bag me-2"></i>Your Order</h5>
-            <div style="font-size:.78rem;opacity:.8;" id="cartHeadMeta">0 items · NRS 0</div>
+            <div style="font-size:.78rem;opacity:.8;" id="cartHeadMeta">0 items</div>
         </div>
         <button class="cart-modal-close" onclick="closeCartModal()"><i class="bi bi-x-lg"></i></button>
     </div>
@@ -100,11 +100,17 @@
     <div class="cart-modal-foot" id="cartModalFoot" style="display:none;">
         <div class="cart-total-row">
             <span class="text-muted">Subtotal</span>
-            <span id="cartSubtotalModal" class="fw-semibold">NRS 0</span>
+            <span id="cartSubtotalModal" class="fw-semibold"></span>
         </div>
+        @if ($taxPercent > 0)
+        <div class="cart-total-row">
+            <span class="text-muted">{{ \Modules\Restaurant\Support\Tax::label($taxPercent) }}</span>
+            <span id="cartTaxModal" class="fw-semibold"></span>
+        </div>
+        @endif
         <div class="cart-total-row" style="margin-bottom:16px;">
             <span class="fw-bold" style="font-size:1rem;">Total</span>
-            <strong id="cartGrandModal">NRS 0</strong>
+            <strong id="cartGrandModal"></strong>
         </div>
         <button class="btn btn-outline-danger w-100 mb-2 rounded-3" onclick="clearCart()">
             <i class="bi bi-trash me-1"></i>Clear Cart
@@ -276,7 +282,7 @@
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{{ asset('restaurant/frontend/js/script.js') }}"></script>
+<script src="{{ asset('restaurant/frontend/js/script.js') }}?v={{ filemtime(public_path('restaurant/frontend/js/script.js')) }}"></script>
 <script>
 /* ════════════ Sidebar ════════════ */
 function openSidebar() {
@@ -308,6 +314,14 @@ function closeCartModal() {
 const CART_KEY  = 'sb_cart';
 const CART_SYNC = @json(route('frontend.cart.items'));
 const CURRENCY  = @json($currencySymbol ?? 'Rs.');
+const TAX_PERCENT = @json($taxPercent);
+
+// Same sum as the server (Support\Tax): prices are without VAT, VAT is added to the bill.
+function cartTotals(cart) {
+    const subtotal = cart.reduce((s, i) => s + Number(i.price) * i.qty, 0);
+    const tax = Math.round(subtotal * TAX_PERCENT + 1e-6) / 100;
+    return { subtotal, tax, total: subtotal + tax };
+}
 
 function money(v) {
     v = Number(v) || 0;
@@ -376,7 +390,7 @@ async function syncCart() {
 function renderCart() {
     const cart  = getCart();
     const count = cart.reduce((s, i) => s + i.qty, 0);
-    const total = cart.reduce((s, i) => s + Number(i.price) * i.qty, 0);
+    const { subtotal, tax, total } = cartTotals(cart);
 
     ['cartBadgeMobile'].forEach(id => {
         const el = document.getElementById(id);
@@ -434,7 +448,9 @@ function renderCart() {
 
     if (foot) {
         foot.style.display = '';
-        document.getElementById('cartSubtotalModal').textContent = money(total);
+        document.getElementById('cartSubtotalModal').textContent = money(subtotal);
+        const taxEl = document.getElementById('cartTaxModal');
+        if (taxEl) taxEl.textContent = money(tax);
         document.getElementById('cartGrandModal').textContent    = money(total);
     }
 }

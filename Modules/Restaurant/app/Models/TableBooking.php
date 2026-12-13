@@ -2,7 +2,9 @@
 
 namespace Modules\Restaurant\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Restaurant\Support\Tenancy;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TableBooking extends Model
@@ -15,6 +17,16 @@ class TableBooking extends Model
     ];
 
     protected $casts = ['booking_date' => 'date'];
+
+    /** Bookings have no branch of their own: only those at the current restaurant's tables are visible. */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('branch', function (Builder $query) {
+            if (Tenancy::branch()) {
+                $query->whereIn($query->qualifyColumn('table_id'), FloorTable::select('id'));
+            }
+        });
+    }
 
     public function floorTable(): BelongsTo
     {

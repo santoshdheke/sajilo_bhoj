@@ -102,7 +102,7 @@
 .floor-table    { position:absolute; cursor:move; user-select:none; z-index:10; }
 .ft-wrap        { display:flex; flex-direction:column; align-items:center; gap:2px; }
 .ft-mid         { display:flex; align-items:center; gap:2px; }
-.ft-body        { width:88px; height:58px; border-radius:14px; position:relative;
+.ft-body        { width:80px; height:58px; border-radius:14px; position:relative;
                   display:flex; flex-direction:column; align-items:center;
                   justify-content:center; gap:2px;
                   background:repeating-linear-gradient(100deg,#8B5E3C 0 6px,#7e5535 6px 12px),
@@ -152,6 +152,8 @@
 .drop-hint      { width:22px; height:22px; border:2px dashed #adb5bd; border-radius:5px;
                   display:flex; align-items:center; justify-content:center;
                   color:#adb5bd; font-size:13px; flex-shrink:0; pointer-events:none; }
+/* Side zones stay as narrow as a chair, so tables next to each other don't overlap */
+.lft-zone .drop-hint, .rgt-zone .drop-hint { width:18px; }
 .chair-zone.ui-droppable-hover .drop-hint { border-color:var(--primary); color:var(--primary); }
 .ui-draggable-dragging.tool-item { opacity:.75; box-shadow:0 6px 20px rgba(0,0,0,.2); }
 
@@ -174,12 +176,20 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-calendar-plus me-2"></i>New Booking — <span id="bookingTableName"></span></h5>
+                <h5 class="modal-title"><i class="bi bi-calendar-plus me-2"></i>New Booking</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <input type="hidden" id="bookingTableId">
                 <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="bookingTableId">Table <span class="text-danger">*</span></label>
+                        <select class="form-select" id="bookingTableId">
+                            <option value="">Select table…</option>
+                            @foreach($allTables as $t)
+                            <option value="{{ $t->id }}" data-seats="{{ $t->seats() }}">{{ $t->name }}{{ $t->room ? ' · ' . $t->room->name : '' }} · {{ $t->seats() }} seats</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="col-sm-6">
                         <label class="form-label fw-semibold">Guest Name <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="bkName" placeholder="Full name">
@@ -198,11 +208,11 @@
                     </div>
                     <div class="col-sm-6">
                         <label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
-                        <input type="date" class="form-control" id="bkDate" value="{{ today()->toDateString() }}">
+                        <input type="date" class="form-control" id="bkDate" min="{{ \Modules\Restaurant\Support\LocalTime::today() }}">
                     </div>
                     <div class="col-sm-6">
                         <label class="form-label fw-semibold">Time <span class="text-danger">*</span></label>
-                        <input type="time" class="form-control" id="bkTime" value="12:00">
+                        <input type="time" class="form-control" id="bkTime">
                     </div>
                     <div class="col-12">
                         <label class="form-label fw-semibold">Notes</label>
@@ -339,7 +349,7 @@
         <h2>Table Management</h2>
         <p>Track table status, manage bookings, and design your floor plan.</p>
     </div>
-    <button class="btn btn-primary" onclick="openBookingModal(null,'Any')"
+    <button class="btn btn-primary" onclick="openBookingModal()"
             data-bs-toggle="modal" data-bs-target="#bookingModal">
         <i class="bi bi-calendar-plus me-1"></i>New Booking
     </button>
@@ -348,13 +358,13 @@
 {{-- ── Stats ── --}}
 <div class="row g-3 mb-4">
     @php $statItems = [
-        ['Total Tables',     $stats['total'],          'bi-grid-3x3-gap',  'color-mix(in srgb, var(--primary) 14%, white)', 'var(--primary)'],
-        ['Available',        $stats['available'],      'bi-check-circle',  'color-mix(in srgb, var(--primary) 10%, white)', 'color-mix(in srgb, var(--primary) 70%, black)'],
-        ['Occupied',         $stats['occupied'],       'bi-people-fill',   'color-mix(in srgb, color-mix(in srgb, var(--primary) 80%, #f59e0b) 16%, white)', 'color-mix(in srgb, var(--primary) 80%, #f59e0b)'],
-        ['Reserved',         $stats['reserved'],       'bi-bookmark-fill', 'color-mix(in srgb, var(--primary) 8%, white)', 'color-mix(in srgb, var(--primary) 65%, white)'],
-        ['Today\'s Bookings', $stats['bookings_today'], 'bi-calendar-check','color-mix(in srgb, var(--primary) 18%, white)', 'color-mix(in srgb, var(--primary) 55%, black)'],
+        ['Total Tables',     $stats['total'],          'bi-grid-3x3-gap',  'color-mix(in srgb, var(--primary) 14%, white)', 'var(--primary)', 'total'],
+        ['Available',        $stats['available'],      'bi-check-circle',  'color-mix(in srgb, var(--primary) 10%, white)', 'color-mix(in srgb, var(--primary) 70%, black)', 'available'],
+        ['Occupied',         $stats['occupied'],       'bi-people-fill',   'color-mix(in srgb, color-mix(in srgb, var(--primary) 80%, #f59e0b) 16%, white)', 'color-mix(in srgb, var(--primary) 80%, #f59e0b)', 'occupied'],
+        ['Reserved',         $stats['reserved'],       'bi-bookmark-fill', 'color-mix(in srgb, var(--primary) 8%, white)', 'color-mix(in srgb, var(--primary) 65%, white)', 'reserved'],
+        ['Today\'s Bookings', $stats['bookings_today'], 'bi-calendar-check','color-mix(in srgb, var(--primary) 18%, white)', 'color-mix(in srgb, var(--primary) 55%, black)', 'bookings'],
     ]; @endphp
-    @foreach($statItems as [$lbl,$val,$ico,$bg,$clr])
+    @foreach($statItems as [$lbl,$val,$ico,$bg,$clr,$stat])
     <div class="col-6 col-lg">
         <div class="card-soft" style="padding:16px 18px;">
             <div class="d-flex align-items-center gap-3">
@@ -362,7 +372,7 @@
                     <i class="bi {{ $ico }}"></i>
                 </div>
                 <div>
-                    <div style="font-size:1.6rem;font-weight:800;line-height:1.1;">{{ $val }}</div>
+                    <div style="font-size:1.6rem;font-weight:800;line-height:1.1;" data-stat="{{ $stat }}">{{ $val }}</div>
                     <div style="font-size:.85rem;color:#4b5a51;">{{ $lbl }}</div>
                 </div>
             </div>
@@ -405,14 +415,14 @@
             $stClass = 'status-'.$t->status;
             $badgeClass = 'st-'.$t->status;
         @endphp
-        <div class="col-sm-6 col-lg-4 col-xl-3 table-card-col"
+        <div class="col-sm-6 col-lg-4 col-xl-3 table-card-col" id="table-{{ $t->id }}"
              data-room="{{ $t->room_id }}"
              data-id="{{ $t->id }}">
-            <div class="card-soft tbl-card {{ $stClass }}">
+            <div class="card-soft tbl-card {{ $stClass }}" data-status="{{ $t->status }}">
                 <div class="tbl-card-head">
                     <div>
                         <div class="tbl-name">{{ $t->name }}</div>
-                        <div class="tbl-room-tag"><i class="bi bi-door-open me-1"></i>{{ $t->room->name }}</div>
+                        <div class="tbl-room-tag"><i class="bi bi-door-open me-1"></i>{{ $t->room?->name ?? '—' }}</div>
                     </div>
                     <span class="st-badge {{ $badgeClass }}">
                         @if($t->status==='available') <i class="bi bi-check-circle"></i>
@@ -449,7 +459,7 @@
                             @endforeach
                         </select>
                         <button class="btn btn-soft btn-sm" style="font-size:.75rem;padding:4px 8px;"
-                                onclick="openBookingModal({{ $t->id }},'{{ addslashes($t->name) }}')"
+                                onclick="openBookingModal({{ $t->id }})"
                                 data-bs-toggle="modal" data-bs-target="#bookingModal">
                             <i class="bi bi-plus"></i>
                         </button>
@@ -461,14 +471,14 @@
     </div>
 
     {{-- Today's Bookings ─────────────────────────────────── --}}
-    <div class="card-soft table-card">
+    <div class="card-soft table-card" id="bookings">
         <div class="card-header d-flex align-items-center justify-content-between">
             <div class="d-flex align-items-center gap-2">
                 <i class="bi bi-calendar-event" style="color:var(--primary);font-size:1.3rem;"></i>
                 <h5 class="mb-0">Today's Bookings</h5>
-                <span class="badge" style="background:var(--primary);">{{ $todayBookings->count() }}</span>
+                <span class="badge" id="bookingsBadge" style="background:var(--primary);">{{ $todayBookings->count() }}</span>
             </div>
-            <button class="btn btn-primary btn-sm" onclick="openBookingModal(null,'Any')"
+            <button class="btn btn-primary btn-sm" onclick="openBookingModal()"
                     data-bs-toggle="modal" data-bs-target="#bookingModal">
                 <i class="bi bi-plus-lg me-1"></i>Add Booking
             </button>
@@ -490,7 +500,7 @@
                     </thead>
                     <tbody id="bookingsTbody">
                     @forelse($todayBookings as $bk)
-                    <tr data-bid="{{ $bk->id }}">
+                    <tr data-bid="{{ $bk->id }}" data-table="{{ $bk->table_id }}" data-status="{{ $bk->status }}">
                         <td class="fw-semibold">{{ $bk->floorTable->name ?? '—' }}</td>
                         <td>{{ $bk->name }}</td>
                         <td class="text-muted" style="font-size:.83rem;">
@@ -644,6 +654,8 @@ function setTableStatus(id, sel) {
         const card = col.querySelector('.tbl-card');
         // Update left border class
         card.className = card.className.replace(/status-\w+/, 'status-' + status);
+        card.dataset.status = status;
+        refreshStats();
         // Update badge
         const icons = {available:'check-circle',occupied:'people',reserved:'bookmark',cleaning:'brush'};
         const labels = {available:'Available',occupied:'Occupied',reserved:'Reserved',cleaning:'Cleaning'};
@@ -656,19 +668,37 @@ function setTableStatus(id, sel) {
     });
 }
 
+/* ════════ Numbers at the top, kept in step with the page ════════ */
+const setStat = (key, n) => { const el = document.querySelector(`[data-stat="${key}"]`); if (el) el.textContent = n; };
+function refreshStats() {
+    ['available', 'occupied', 'reserved'].forEach(st =>
+        setStat(st, document.querySelectorAll(`#tableGrid .tbl-card[data-status="${st}"]`).length));
+
+    // Cancelled bookings stay in the list but don't count.
+    const rows = [...document.querySelectorAll('#bookingsTbody tr[data-bid]')];
+    setStat('bookings', rows.filter(r => r.dataset.status !== 'cancelled').length);
+    document.getElementById('bookingsBadge').textContent = rows.length;
+    document.querySelectorAll('.table-card-col').forEach(col => {
+        const n = rows.filter(r => r.dataset.table === col.dataset.id && r.dataset.status !== 'cancelled').length;
+        col.querySelector('.tbl-booking-count').innerHTML = `<i class="bi bi-calendar${n ? '-fill text-primary' : ''}"></i> ${n} booking${n !== 1 ? 's' : ''} today`;
+    });
+}
+
 /* ════════ Booking modal ════════ */
+const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIME_ZONE = @json(\Modules\Restaurant\Support\LocalTime::zone());
+// Date and time at the restaurant now: ['2026-12-13', '18:20']
+const localNow = (plusMinutes = 0) => new Date(Date.now() + plusMinutes * 60000).toLocaleString('sv-SE', {timeZone: TIME_ZONE}).slice(0, 16).split(' ');
 const _bookingModal = new bootstrap.Modal(document.getElementById('bookingModal'));
 
-function openBookingModal(tableId, tableName) {
-    document.getElementById('bookingTableId').value   = tableId || '';
-    document.getElementById('bookingTableName').textContent = tableName || 'Any Table';
-    document.getElementById('bkName').value  = '';
-    document.getElementById('bkPhone').value = '';
-    document.getElementById('bkEmail').value = '';
+function openBookingModal(tableId = '') {
+    document.getElementById('bookingTableId').value = tableId;
+    ['bkName', 'bkPhone', 'bkEmail', 'bkNotes'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('bkParty').value = '2';
-    document.getElementById('bkDate').value  = '{{ today()->toDateString() }}';
-    document.getElementById('bkTime').value  = '12:00';
-    document.getElementById('bkNotes').value = '';
+    // Start from the next full hour, so the suggested time is never in the past.
+    const [date, time] = localNow(60);
+    document.getElementById('bkDate').value = date;
+    document.getElementById('bkTime').value = time.slice(0, 2) + ':00';
 }
 
 document.getElementById('bkSaveBtn').addEventListener('click', async () => {
@@ -682,13 +712,18 @@ document.getElementById('bkSaveBtn').addEventListener('click', async () => {
         return;
     }
 
+    const seats = Number(document.getElementById('bookingTableId').selectedOptions[0].dataset.seats);
+    if (Number(party) > seats) { notify.error(`This table seats ${seats}. Choose a bigger table or a smaller party.`); return; }
+    const [today, now] = localNow();
+    if (`${date} ${time}` < `${today} ${now}`) { notify.error('That time has already passed. Please choose a later time.'); return; }
+
     const btn = document.getElementById('bkSaveBtn');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving…';
 
     const res  = await fetch('/admin/bookings', {
         method: 'POST',
-        headers: {'Content-Type':'application/json','X-CSRF-TOKEN':CSRF},
+        headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':CSRF},
         body: JSON.stringify({
             table_id: tableId,
             name, phone: document.getElementById('bkPhone').value.trim()||null,
@@ -697,27 +732,28 @@ document.getElementById('bkSaveBtn').addEventListener('click', async () => {
             notes: document.getElementById('bkNotes').value.trim()||null,
         })
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
 
     btn.disabled = false;
     btn.innerHTML = '<i class="bi bi-calendar-check me-1"></i>Confirm Booking';
 
+    if (res.status === 422) { notify.error(Object.values(data.errors || {})[0]?.[0] || data.message); return; }
     if (res.ok) {
         _bookingModal.hide();
         // Add row to today's bookings if date is today
-        if (date === '{{ today()->toDateString() }}') {
+        if (date === localNow()[0]) {
             document.getElementById('bkEmptyRow')?.remove();
             const tbody = document.getElementById('bookingsTbody');
             const timeFmt = new Date(`2000-01-01T${time}`).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
             const tr = document.createElement('tr');
-            tr.dataset.bid = data.id;
+            tr.dataset.bid = data.id; tr.dataset.table = data.table_id; tr.dataset.status = data.status;
             tr.innerHTML = `
-                <td class="fw-semibold">${data.floor_table?.name||'—'}</td>
-                <td>${data.name}</td>
-                <td class="text-muted" style="font-size:.83rem;">${data.phone||''}</td>
+                <td class="fw-semibold">${escH(data.floor_table?.name||'—')}</td>
+                <td>${escH(data.name)}</td>
+                <td class="text-muted" style="font-size:.83rem;">${escH(data.phone)}${data.email ? `<br><span style="font-size:.75rem;">${escH(data.email)}</span>` : ''}</td>
                 <td class="fw-semibold" style="font-size:.88rem;">${timeFmt}</td>
                 <td class="text-center"><strong>${data.party_size}</strong></td>
-                <td class="text-muted" style="font-size:.82rem;">${(data.notes||'—').substring(0,35)}</td>
+                <td class="text-muted" style="font-size:.82rem;">${escH((data.notes||'—').substring(0,35))}</td>
                 <td><span class="status-badge status-pending">Pending</span></td>
                 <td>
                     <div class="d-flex gap-1">
@@ -727,15 +763,7 @@ document.getElementById('bkSaveBtn').addEventListener('click', async () => {
                     </div>
                 </td>`;
             tbody.insertBefore(tr, tbody.firstChild);
-            // Update booking count on card
-            const col = document.querySelector(`.table-card-col[data-id="${tableId}"]`);
-            if (col) {
-                const cnt = col.querySelector('.tbl-booking-count');
-                if (cnt) {
-                    const n = parseInt(cnt.textContent) + 1;
-                    cnt.innerHTML = `<i class="bi bi-calendar-fill text-primary"></i> ${n} booking${n!==1?'s':''} today`;
-                }
-            }
+            refreshStats();
         }
     }
 });
@@ -753,11 +781,13 @@ function updateBooking(id, status, btn) {
         const badges = {confirmed:'<span class="status-badge status-ready">Confirmed</span>',
                         cancelled:'<span class="status-badge status-cancelled">Cancelled</span>'};
         if (row) {
+            row.dataset.status = status;
             row.cells[6].innerHTML = badges[status] || '';
             row.cells[7].innerHTML = status === 'cancelled'
                 ? `<div class="d-flex gap-1"><button class="tbl-action del" onclick="deleteBooking(${id})"><i class="bi bi-trash"></i></button></div>`
                 : `<div class="d-flex gap-1"><button class="tbl-action cancel" onclick="updateBooking(${id},'cancelled',this)"><i class="bi bi-x-lg"></i></button><button class="tbl-action del" onclick="deleteBooking(${id})"><i class="bi bi-trash"></i></button></div>`;
         }
+        refreshStats();
     }).catch(() => { btn.disabled = false; btn.innerHTML = orig; });
 }
 
@@ -767,6 +797,7 @@ function deleteBooking(id) {
         method: 'DELETE', headers: {'X-CSRF-TOKEN': CSRF}
     }).then(() => {
         document.querySelector(`tr[data-bid="${id}"]`)?.remove();
+        refreshStats();
     });
 }
 

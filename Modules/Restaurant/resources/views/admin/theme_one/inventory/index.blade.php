@@ -128,7 +128,7 @@
                                 <td class="text-muted">{{ $item->unit }}</td>
                                 <td class="text-end">{{ rtrim(rtrim(number_format($item->quantity, 2), '0'), '.') }}</td>
                                 <td class="text-end">{{ rtrim(rtrim(number_format($item->reorder_level, 2), '0'), '.') }}</td>
-                                <td class="text-end">NRS {{ number_format($item->cost_price, 2) }}</td>
+                                <td class="text-end">{{ $currencySymbol }} {{ number_format($item->cost_price, 2) }}</td>
                                 <td class="text-center">
                                     @if($item->is_low_stock)
                                         <span class="status-badge status-cancelled">Low Stock</span>

@@ -79,7 +79,7 @@
                         <span class="ic"><i class="bi bi-receipt"></i></span>
                         <div style="min-width:0;">
                             <div class="t">{{ $order->order_no }}</div>
-                            <div class="m">{{ $order->created_at->format('d M Y') }} · {{ $order->items->sum('quantity') }} item(s)</div>
+                            <div class="m">{{ \Modules\Restaurant\Support\LocalTime::format($order->created_at, 'd M Y') }} · {{ $order->items->sum('quantity') }} item(s)</div>
                         </div>
                         <div class="r"><span class="amt">{{ UI::money($order->grand_total, $currencySymbol ?? null) }}</span><span class="st {{ $cls }}"><i class="bi {{ $icon }}"></i>{{ $label }}</span></div>
                     </a>

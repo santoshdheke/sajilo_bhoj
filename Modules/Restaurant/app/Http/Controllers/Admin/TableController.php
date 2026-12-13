@@ -8,6 +8,8 @@ use Modules\Restaurant\Models\FloorTable;
 use Modules\Restaurant\Models\FloorTablePhoto;
 use Modules\Restaurant\Models\Room;
 use Modules\Restaurant\Models\TableBooking;
+use Modules\Restaurant\Support\Bookings;
+use Modules\Restaurant\Support\LocalTime;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -27,12 +29,12 @@ class TableController extends Controller
             'occupied'  => $allTables->where('status', 'occupied')->count(),
             'reserved'  => $allTables->where('status', 'reserved')->count(),
             'cleaning'  => $allTables->where('status', 'cleaning')->count(),
-            'bookings_today' => TableBooking::whereDate('booking_date', today())
+            'bookings_today' => TableBooking::whereDate('booking_date', LocalTime::today())
                                             ->whereIn('status', ['pending', 'confirmed'])->count(),
         ];
 
         $todayBookings = TableBooking::with('floorTable')
-            ->whereDate('booking_date', today())
+            ->whereDate('booking_date', LocalTime::today())
             ->orderBy('booking_time')
             ->get();
 
@@ -50,17 +52,8 @@ class TableController extends Controller
     // Bookings
     public function storeBooking(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'table_id'       => 'required|exists:restaurant.tables,id',
-            'name'           => 'required|string|max:100',
-            'phone'          => 'nullable|string|max:20',
-            'email'          => 'nullable|email|max:100',
-            'booking_date'   => 'required|date|after_or_equal:today',
-            'booking_time'   => 'required|date_format:H:i',
-            'party_size'     => 'required|integer|min:1|max:50',
-            'notes'          => 'nullable|string|max:500',
-        ]);
-        $booking = TableBooking::create($data + ['status' => 'pending']);
+        $booking = Bookings::create($request->validate(['table_id' => ['required', Bookings::tableRule()]] + Bookings::rules()));
+
         return response()->json($booking->load('floorTable'));
     }
 

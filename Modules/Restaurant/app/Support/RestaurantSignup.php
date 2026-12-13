@@ -64,7 +64,7 @@ class RestaurantSignup
             $role = Role::create([
                 'company_id'  => $company->id,
                 'name'        => 'Owner',
-                'description' => 'Full access to every module.',
+                'description' => 'Full access to every section your plan includes.',
                 'permissions' => ['*'],
             ]);
             DefaultRoles::seed($company);

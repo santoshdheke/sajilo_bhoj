@@ -20,6 +20,8 @@ Route::post('/table/book', [TableController::class, 'book'])->name('frontend.tab
 Route::get('/rooms/{room}', [TableController::class, 'showRoom'])->name('frontend.room.show');
 Route::get('/tables/{table}', [TableController::class, 'showTable'])->name('frontend.table.show');
 Route::get('/contact', [ContactController::class, 'index'])->name('frontend.contact.index');
+Route::post('/contact/booking', [ContactController::class, 'book'])->middleware('throttle:10,1')->name('frontend.contact.book');
+Route::post('/contact/message', [ContactController::class, 'message'])->middleware('throttle:10,1')->name('frontend.contact.message');
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('frontend.checkout.index');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('frontend.checkout.store');

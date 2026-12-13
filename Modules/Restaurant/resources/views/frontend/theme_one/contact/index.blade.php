@@ -81,30 +81,30 @@
                 <div class="col-lg-7" id="booking">
                     <div class="contact-card">
                         <h3 class="fw-bold mb-4"><i class="bi bi-calendar-check me-2"></i>Book a Table</h3>
-                        <form id="bookingForm" class="booking-form">
+                        @php $bk = $errors->booking; $bkOld = fn ($f, $d = '') => $bk->any() ? old($f, $d) : $d; @endphp
+                        @if (session('booking_sent'))
+                            <div class="alert alert-success py-2"><i class="bi bi-check-circle me-1"></i>{{ session('booking_sent') }}</div>
+                        @elseif ($bk->any())
+                            <div class="alert alert-danger py-2">{{ $bk->first() }}</div>
+                        @endif
+                        <form method="POST" action="{{ route('frontend.contact.book') }}" class="booking-form">
+                            @csrf
                             <div class="row g-3">
-                                <div class="col-md-6"><input type="text" class="form-control" placeholder="Your Name"
-                                        required></div>
-                                <div class="col-md-6"><input type="tel" class="form-control" placeholder="Phone Number"
-                                        required></div>
-                                <div class="col-md-6"><input type="date" class="form-control" required></div>
-                                <div class="col-md-6"><input type="time" class="form-control" required></div>
-                                <div class="col-md-6">
-                                    <select class="form-select" required>
-                                        <option value="">Guests</option>
-                                        <option>1 Person</option>
-                                        <option>2 People</option>
-                                        <option>4 People</option>
-                                        <option>6+ People</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6"><input type="email" class="form-control"
-                                        placeholder="Email Address"></div>
-                                <div class="col-12">
-                                    <textarea class="form-control" rows="4" placeholder="Special Request"></textarea>
-                                </div>
-                                <div class="col-12"><button class="btn btn-sb-primary" type="submit">Send Booking
-                                        Request</button></div>
+                                <div class="col-md-6"><label class="form-label" for="bkName">Your Name <span class="text-danger">*</span></label>
+                                    <input type="text" id="bkName" name="name" class="form-control" maxlength="100" value="{{ $bkOld('name') }}" required></div>
+                                <div class="col-md-6"><label class="form-label" for="bkPhone">Phone Number <span class="text-danger">*</span></label>
+                                    <input type="tel" id="bkPhone" name="phone" class="form-control" maxlength="20" value="{{ $bkOld('phone') }}" required></div>
+                                <div class="col-md-6"><label class="form-label" for="bkDate">Date <span class="text-danger">*</span></label>
+                                    <input type="date" id="bkDate" name="booking_date" class="form-control" min="{{ \Modules\Restaurant\Support\LocalTime::today() }}" value="{{ $bkOld('booking_date') }}" required></div>
+                                <div class="col-md-6"><label class="form-label" for="bkTime">Time <span class="text-danger">*</span></label>
+                                    <input type="time" id="bkTime" name="booking_time" class="form-control" value="{{ $bkOld('booking_time') }}" required></div>
+                                <div class="col-md-6"><label class="form-label" for="bkGuests">Guests <span class="text-danger">*</span></label>
+                                    <input type="number" id="bkGuests" name="party_size" class="form-control" min="1" max="50" value="{{ $bkOld('party_size', 2) }}" required></div>
+                                <div class="col-md-6"><label class="form-label" for="bkEmail">Email Address</label>
+                                    <input type="email" id="bkEmail" name="email" class="form-control" maxlength="100" value="{{ $bkOld('email') }}"></div>
+                                <div class="col-12"><label class="form-label" for="bkNotes">Special Request</label>
+                                    <textarea id="bkNotes" name="notes" class="form-control" rows="3" maxlength="500">{{ $bkOld('notes') }}</textarea></div>
+                                <div class="col-12"><button class="btn btn-sb-primary" type="submit">Send Booking Request</button></div>
                             </div>
                         </form>
                     </div>
@@ -112,22 +112,27 @@
             </div>
 
             <div class="row g-4 mt-2">
-                <div class="col-lg-12">
+                <div class="col-lg-12" id="message">
                     <div class="contact-card">
                         <h3 class="fw-bold mb-4"><i class="bi bi-chat-dots me-2"></i>Quick Message</h3>
-                        <form id="contactForm" class="contact-form">
+                        @php $msg = $errors->message; $msgOld = fn ($f) => $msg->any() ? old($f) : ''; @endphp
+                        @if (session('message_sent'))
+                            <div class="alert alert-success py-2"><i class="bi bi-check-circle me-1"></i>{{ session('message_sent') }}</div>
+                        @elseif ($msg->any())
+                            <div class="alert alert-danger py-2">{{ $msg->first() }}</div>
+                        @endif
+                        <form method="POST" action="{{ route('frontend.contact.message') }}" class="contact-form">
+                            @csrf
                             <div class="row g-3">
-                                <div class="col-md-6"><input type="text" class="form-control" placeholder="Full Name"
-                                        required></div>
-                                <div class="col-md-6"><input type="email" class="form-control" placeholder="Email Address"
-                                        required></div>
-                                <div class="col-12"><input type="text" class="form-control" placeholder="Subject"
-                                        required></div>
-                                <div class="col-12">
-                                    <textarea class="form-control" rows="5" placeholder="Your message" required></textarea>
-                                </div>
-                                <div class="col-12"><button class="btn btn-sb-primary" type="submit">Send Message</button>
-                                </div>
+                                <div class="col-md-6"><label class="form-label" for="msgName">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" id="msgName" name="name" class="form-control" maxlength="100" value="{{ $msgOld('name') }}" required></div>
+                                <div class="col-md-6"><label class="form-label" for="msgEmail">Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" id="msgEmail" name="email" class="form-control" maxlength="100" value="{{ $msgOld('email') }}" required></div>
+                                <div class="col-12"><label class="form-label" for="msgSubject">Subject <span class="text-danger">*</span></label>
+                                    <input type="text" id="msgSubject" name="subject" class="form-control" maxlength="150" value="{{ $msgOld('subject') }}" required></div>
+                                <div class="col-12"><label class="form-label" for="msgBody">Message <span class="text-danger">*</span></label>
+                                    <textarea id="msgBody" name="message" class="form-control" rows="5" maxlength="3000" required>{{ $msgOld('message') }}</textarea></div>
+                                <div class="col-12"><button class="btn btn-sb-primary" type="submit">Send Message</button></div>
                             </div>
                         </form>
                     </div>

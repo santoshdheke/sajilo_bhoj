@@ -22,7 +22,7 @@
                                 <div class="text-muted small">Order Number</div>
                                 <h3 class="fw-bold mb-0">{{ $order->order_no }}</h3>
                             </div>
-                            <span class="pill pill-orange text-uppercase">{{ $order->status }}</span>
+                            <span class="pill pill-orange text-uppercase">{{ \Modules\Restaurant\Support\AccountUi::status($order->status)[0] }}</span>
                         </div>
 
                         <div class="row g-3 mb-4">
@@ -40,7 +40,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="text-muted small">Placed</div>
-                                <div class="fw-semibold">{{ $order->created_at->format('d M Y, h:i A') }}</div>
+                                <div class="fw-semibold">{{ \Modules\Restaurant\Support\LocalTime::format($order->created_at) }}</div>
                             </div>
                         </div>
 
@@ -73,7 +73,7 @@
                         @endif
                         @if($order->tax > 0)
                         <div class="cart-total-row">
-                            <span class="text-muted">Tax</span>
+                            <span class="text-muted">{{ \Modules\Restaurant\Support\Tax::label($order->tax_percent) }}</span>
                             <span class="fw-semibold">{{ \Modules\Restaurant\Support\Money::format($order->tax, $currencyCode) }}</span>
                         </div>
                         @endif

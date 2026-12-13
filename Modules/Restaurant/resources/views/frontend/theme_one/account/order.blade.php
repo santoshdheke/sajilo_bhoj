@@ -57,7 +57,7 @@
         @endif
 
         <div class="or-facts">
-            <div class="or-fact"><small>Placed on</small><b>{{ $order->created_at->format('d M Y, h:i A') }}</b></div>
+            <div class="or-fact"><small>Placed on</small><b>{{ \Modules\Restaurant\Support\LocalTime::format($order->created_at) }}</b></div>
             <div class="or-fact"><small>Order type</small><b>{{ $order->order_type_label }}</b></div>
             <div class="or-fact"><small>Table</small><b>{{ $order->table->table_no ?? '—' }}</b></div>
         </div>
@@ -87,7 +87,7 @@
         <div class="ms-auto mt-3" style="max-width: 320px;">
             <div class="or-total"><span class="text-muted">Subtotal</span><span>{{ UI::money($order->subtotal, $cur) }}</span></div>
             @if ($order->discount > 0)<div class="or-total"><span class="text-muted">Discount</span><span style="color: var(--primary);">− {{ UI::money($order->discount, $cur) }}</span></div>@endif
-            @if ($order->tax > 0)<div class="or-total"><span class="text-muted">Tax</span><span>{{ UI::money($order->tax, $cur) }}</span></div>@endif
+            @if ($order->tax > 0)<div class="or-total"><span class="text-muted">{{ \Modules\Restaurant\Support\Tax::label($order->tax_percent) }}</span><span>{{ UI::money($order->tax, $cur) }}</span></div>@endif
             <div class="or-total grand"><span>Total</span><span>{{ UI::money($order->grand_total, $cur) }}</span></div>
         </div>
     </div>

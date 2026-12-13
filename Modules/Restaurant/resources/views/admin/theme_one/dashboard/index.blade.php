@@ -20,17 +20,9 @@
     $linePath = $points->map(fn ($p, $i) => ($i ? 'L' : 'M') . round($p['x'], 1) . ' ' . round($p['y'], 1))->implode(' ');
     $areaPath = $linePath . ' L' . round($points->last()['x'], 1) . ' ' . ($top + $ch) . ' L' . $left . ' ' . ($top + $ch) . ' Z';
 
-    $statusMap = [
-        'pending'   => ['status-pending',   'Pending'],
-        'preparing' => ['status-progress',  'Preparing'],
-        'ready'     => ['status-ready',     'Ready'],
-        'served'    => ['status-ready',     'Served'],
-        'cancelled' => ['status-cancelled', 'Cancelled'],
-    ];
-
     // Stat card icons (white glyph in the circle + faded glyph on the right), drawn to match the design.
     $ico = [
-        'dollar'    => '<span class="glyph-text">$</span>',
+        'dollar'    => '<span class="glyph-text">' . e($currencySymbol) . '</span>',
         'clipboard' => '<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 3h8v3H8z" opacity=".9"/><path d="M6 4.5h1.5V7h9V4.5H18a1.5 1.5 0 0 1 1.5 1.5v14A1.5 1.5 0 0 1 18 21.5H6A1.5 1.5 0 0 1 4.5 20V6A1.5 1.5 0 0 1 6 4.5z"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 11h8M8 14h8M8 17h5"/></g></svg>',
         'table'     => '<svg viewBox="0 0 24 24" fill="#fff"><rect x="5" y="8" width="14" height="2.6" rx="1"/><rect x="7.2" y="10.4" width="1.8" height="8" rx=".6"/><rect x="15" y="10.4" width="1.8" height="8" rx=".6"/><path d="M2 6.5h1.8v6H6v1.8H3.8v4H2zM22 6.5h-1.8v6H18v1.8h2.2v4H22z"/></svg>',
         'flame'     => '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2c1 3.5-1.5 5-1.5 8 0 1 .6 2 1.6 2 1.3 0 1.9-1.3 1.6-3 2.6 1.7 4.3 4.3 4.3 7.2A6 6 0 0 1 12 22a6 6 0 0 1-6-5.8C6 11 12 8.5 12 2z"/></svg>',
@@ -43,10 +35,10 @@
     ];
 
     $stats = [
-        ['green',  $ico['dollar'],    number_format($todaySales, 2),        "Today's Sales",   $ghostIco['growth']],
-        ['blue',   $ico['clipboard'], $ordersToday,                         'Orders Today',    $ghostIco['cart']],
-        ['orange', $ico['table'],     $tablesOccupied . '/' . $tablesTotal, 'Occupied Tables', $ghostIco['table']],
-        ['purple', $ico['flame'],     $kitchenPending,                      'Kitchen Pending', $ghostIco['clock']],
+        ['green',  $ico['dollar'],    number_format($todaySales, 2),        "Today's Sales", $ghostIco['growth'], 'dbSales'],
+        ['blue',   $ico['clipboard'], $ordersToday,                         'Orders Today',    $ghostIco['cart'],   'dbOrders'],
+        ['orange', $ico['table'],     $tablesOccupied . '/' . $tablesTotal, 'Occupied Tables', $ghostIco['table'],  'dbOccupied'],
+        ['purple', $ico['flame'],     $kitchenPending,                      'Kitchen Pending', $ghostIco['clock'],  'dbKitchen'],
     ];
 
 @endphp
@@ -66,7 +58,7 @@
     .db-stat .ghost { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; opacity: .35; }
     .db-stat .ghost svg { width: 100%; height: 100%; display: block; }
     .db-stat .ico svg { width: 30px; height: 30px; }
-    .db-stat .ico .glyph-text { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .db-stat .ico .glyph-text { font-size: 1.5rem; font-weight: 800; line-height: 1; }
     /* Brand-coloured stat cards: four shades of the theme colour (s = mix with white/black) */
     .db-stat { --c: var(--primary); --c-dark: color-mix(in srgb, var(--c) 72%, black);
                background: linear-gradient(135deg, color-mix(in srgb, var(--c) 7%, white), color-mix(in srgb, var(--c) 15%, white));
@@ -221,11 +213,11 @@
 
 {{-- ── Stat cards ──────────────────────────────────── --}}
 <div class="db-stats">
-    @foreach ($stats as [$color, $icon, $value, $label, $ghost])
+    @foreach ($stats as [$color, $icon, $value, $label, $ghost, $id])
     <div class="db-stat {{ $color }}">
         <div class="ico">{!! $icon !!}</div>
         <div>
-            <div class="val">{{ $value }}</div>
+            <div class="val" id="{{ $id }}">{{ $value }}</div>
             <div class="lbl">{{ $label }}</div>
         </div>
         <span class="ghost" aria-hidden="true">{!! $ghost !!}</span>
@@ -237,12 +229,13 @@
 @php
     $canOrders = auth()->user()?->hasPermission('orders.manage');
     $canTables = auth()->user()?->hasPermission('tables.manage');
-    $orderFlow = [
-        'pending'   => ['New',       'lo-new',  'preparing', 'Start cooking'],
-        'preparing' => ['Preparing', 'lo-prep', 'ready',     'Mark ready'],
-        'ready'     => ['Ready',     'lo-ready','served',    'Serve'],
-        'served'    => ['Served',    'lo-done', null,        null],
-    ];
+    // Status => [name, badge, next status, button]. Names and order come from the kitchen board.
+    $actions   = ['confirmed' => 'Accept', 'preparing' => 'Start cooking', 'ready' => 'Mark ready', 'served' => 'Serve'];
+    $badges    = ['pending' => 'lo-new', 'confirmed' => 'lo-new', 'ready' => 'lo-ready', 'served' => 'lo-done'];
+    $orderFlow = $statuses->mapWithKeys(function ($st, $i) use ($statuses, $actions, $badges) {
+        $next = $statuses[$i + 1] ?? null;
+        return [$st['slug'] => [$st['name'], $badges[$st['slug']] ?? 'lo-prep', $next['slug'] ?? null, $next ? ($actions[$next['slug']] ?? 'Move to ' . $next['name']) : null]];
+    });
     $tableState = ['available' => ['fp-free', 'Free'], 'occupied' => ['fp-seated', 'Seated'], 'reserved' => ['fp-reserved', 'Reserved'], 'cleaning' => ['fp-cleaning', 'Cleaning']];
     $freeTables = $floorTables->where('status', 'available')->count();
 @endphp
@@ -253,7 +246,7 @@
         <div class="db-card-head">
             <h5>Live orders</h5>
             <div class="lo-tabs" id="loTabs" role="tablist">
-                @foreach (['all' => 'All', 'pending' => 'New', 'preparing' => 'Preparing', 'ready' => 'Ready', 'served' => 'Served'] as $key => $label)
+                @foreach ($statuses->pluck('name', 'slug')->prepend('All', 'all') as $key => $label)
                     <button type="button" class="{{ $loop->first ? 'active' : '' }}" data-filter="{{ $key }}">{{ $label }} <span>{{ $orderCounts[$key] }}</span></button>
                 @endforeach
             </div>
@@ -261,13 +254,13 @@
         <div class="lo-list" id="loList">
             @forelse ($liveOrders as $o)
                 @php [$lbl, $cls, $next, $action] = $orderFlow[$o->status] ?? [ucfirst($o->status), 'lo-done', null, null]; @endphp
-                <div class="lo-row" data-status="{{ $o->status }}" data-id="{{ $o->id }}">
+                <div class="lo-row" data-status="{{ $o->status }}" data-id="{{ $o->id }}" data-total="{{ $o->grand_total }}">
                     <div class="lo-no">{{ $o->order_no }}</div>
                     <div class="lo-main">
                         <strong>{{ $o->table->name ?? ucfirst(str_replace('_', ' ', $o->order_type)) }}@if ($o->customer_name) · {{ $o->customer_name }}@endif</strong>
                         <small>{{ $o->items->map(fn ($i) => $i->name . ($i->quantity > 1 ? ' ×' . $i->quantity : ''))->implode(', ') ?: 'No items' }}</small>
                     </div>
-                    <div class="lo-amt">{{ number_format($o->grand_total, 2) }}</div>
+                    <div class="lo-amt">{{ $currencySymbol }} {{ number_format($o->grand_total, 2) }}</div>
                     <span class="lo-badge {{ $cls }}">{{ $lbl }}</span>
                     @if ($canOrders && $next)
                         <button type="button" class="lo-btn" data-next="{{ $next }}">{{ $action }}</button>
@@ -320,9 +313,9 @@
         <div class="head">
             <div class="t">
                 <i class="bi bi-bar-chart-line-fill"></i>
-                <div><h5>Sales Overview</h5><small>Last 7 days · <strong>{{ number_format($weekTotal, 2) }}</strong> total</small></div>
+                <div><h5>Sales Overview</h5><small>Last 7 days · <strong>{{ $currencySymbol }} {{ number_format($weekTotal, 2) }}</strong> total</small></div>
             </div>
-            <a href="{{ route('admin.report.index') }}" class="btn btn-primary btn-sm"><i class="bi bi-bar-chart me-1"></i>View Reports <i class="bi bi-arrow-right ms-1"></i></a>
+            @if (auth()->user()?->hasPermission('reports.view'))<a href="{{ route('admin.report.index') }}" class="btn btn-primary btn-sm"><i class="bi bi-bar-chart me-1"></i>View Reports <i class="bi bi-arrow-right ms-1"></i></a>@endif
         </div>
 
         <svg class="db-chart" viewBox="0 0 {{ $cw + 20 }} {{ $ch + 44 }}" role="img" aria-label="Revenue for the last 7 days">
@@ -337,7 +330,7 @@
             <path d="{{ $areaPath }}" fill="color-mix(in srgb, var(--primary) 12%, transparent)"/>
             <path d="{{ $linePath }}" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
             @foreach ($points as $p)
-                <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="5.5" fill="var(--primary)" stroke="#fff" stroke-width="2"><title>{{ $p['label'] }}: {{ number_format($p['total'], 2) }}</title></circle>
+                <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="5.5" fill="var(--primary)" stroke="#fff" stroke-width="2"><title>{{ $p['label'] }}: {{ $currencySymbol }} {{ number_format($p['total'], 2) }}</title></circle>
                 <text x="{{ $p['x'] }}" y="{{ $top + $ch + 26 }}" text-anchor="middle">{{ $p['label'] }}</text>
             @endforeach
         </svg>
@@ -357,7 +350,7 @@
                     <small>{{ $c->phone ?: ($c->email ?: 'No contact') }}</small>
                 </div>
                 <div class="cust-meta">
-                    <strong>{{ number_format((float) $c->spent, 2) }}</strong>
+                    <strong>{{ $currencySymbol }} {{ number_format((float) $c->spent, 2) }}</strong>
                     <small>{{ $c->orders_count }} {{ Str::plural('order', $c->orders_count) }}</small>
                 </div>
             </div>
@@ -397,7 +390,7 @@
         <div class="top-body">
             <div class="eyebrow">Top sellers today</div>
             @forelse ($topToday as $item)
-                <div class="top-row"><span>{{ $item->name }}</span><small>{{ $item->qty }} sold</small><strong>{{ number_format($item->revenue, 2) }}</strong></div>
+                <div class="top-row"><span>{{ $item->name }}</span><small>{{ $item->qty }} sold</small><strong>{{ $currencySymbol }} {{ number_format($item->revenue, 2) }}</strong></div>
             @empty
                 <div class="top-row"><span>No sales yet today</span></div>
             @endforelse
@@ -407,9 +400,9 @@
     {{-- ── Kitchen status ───────────────────────── --}}
     <div class="db-card db-kitchen">
         <div class="eyebrow">Kitchen status</div>
-        <div class="k-state"><span class="k-dot {{ $kitchenPending > 0 ? 'busy' : '' }}"></span>{{ $kitchenPending > 0 ? $kitchenPending . ' ' . Str::plural('order', $kitchenPending) . ' in queue' : 'All caught up' }}</div>
-        <div class="k-bar"><span style="width: {{ $capacityPct }}%"></span></div>
-        <small>{{ $capacityPct }}% of tables occupied ({{ $tablesOccupied }}/{{ $tablesTotal }})</small>
+        <div class="k-state"><span class="k-dot {{ $kitchenPending > 0 ? 'busy' : '' }}" id="kDot"></span><span id="kText">{{ $kitchenPending > 0 ? $kitchenPending . ' ' . Str::plural('order', $kitchenPending) . ' in queue' : 'All caught up' }}</span></div>
+        <div class="k-bar"><span id="kBar" style="width: {{ $capacityPct }}%"></span></div>
+        <small id="kTables">{{ $capacityPct }}% of tables occupied ({{ $tablesOccupied }}/{{ $tablesTotal }})</small>
         <a href="{{ route('admin.kitchen.index') }}" class="btn btn-primary btn-sm mt-3"><i class="bi bi-fire me-1"></i>Open Kitchen Display</a>
     </div>
 </div>
@@ -435,13 +428,31 @@
     function applyFilter(f) {
         document.querySelectorAll('#loList .lo-row').forEach(function (row) { row.classList.toggle('hide', f !== 'all' && row.dataset.status !== f); });
     }
-    function recount() {
-        var rows = document.querySelectorAll('#loList .lo-row');
+    // The list shows the newest orders only, so counts are moved by one instead of counted from the rows.
+    function moveCount(from, to) {
         tabs.forEach(function (t) {
-            var f = t.dataset.filter, n = 0;
-            rows.forEach(function (r) { if (f === 'all' || r.dataset.status === f) n++; });
-            t.querySelector('span').textContent = n;
+            var n = t.querySelector('span'), f = t.dataset.filter;
+            if (f === from) n.textContent = Math.max(0, n.textContent - 1);
+            if (f === to)   n.textContent = +n.textContent + 1;
         });
+    }
+    // An order was served: it leaves the kitchen and its amount joins today's sales.
+    var sales = @json((float) $todaySales), queue = @json($kitchenPending);
+    function served(total) {
+        sales += total; queue = Math.max(0, queue - 1);
+        document.getElementById('dbSales').textContent = sales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('dbKitchen').textContent = queue;
+        document.getElementById('kDot').classList.toggle('busy', queue > 0);
+        document.getElementById('kText').textContent = queue ? queue + (queue === 1 ? ' order' : ' orders') + ' in queue' : 'All caught up';
+        bumpOpenOrders(-1);
+    }
+    function refreshTables() {
+        var cells = document.querySelectorAll('#fpGrid .fp-cell'), busy = document.querySelectorAll('#fpGrid .fp-cell[data-status="occupied"]').length;
+        var pct = cells.length ? Math.round(busy / cells.length * 100) : 0;
+        document.getElementById('fpFree').textContent = document.querySelectorAll('#fpGrid .fp-cell[data-status="available"]').length;
+        document.getElementById('dbOccupied').textContent = busy + '/' + cells.length;
+        document.getElementById('kBar').style.width = pct + '%';
+        document.getElementById('kTables').textContent = pct + '% of tables occupied (' + busy + '/' + cells.length + ')';
     }
     tabs.forEach(function (t) {
         t.addEventListener('click', function () {
@@ -458,13 +469,14 @@
         btn.disabled = true;
         patch(orderUrl.replace('__ID__', row.dataset.id), { status: next }).then(function () {
             var f = flow[next];
+            moveCount(row.dataset.status, next);
             row.dataset.status = next;
+            if (next === 'served') served(Number(row.dataset.total));
             var badge = row.querySelector('.lo-badge');
             badge.className = 'lo-badge ' + f[1]; badge.textContent = f[0];
             if (f[2]) { btn.dataset.next = f[2]; btn.textContent = f[3]; btn.disabled = false; }
             else { btn.replaceWith(Object.assign(document.createElement('span'), { className: 'lo-btn-space' })); }
             notify.success('Order ' + row.querySelector('.lo-no').textContent.trim() + ' marked as ' + f[0].toLowerCase() + '.');
-            recount();
             applyFilter(document.querySelector('#loTabs button.active').dataset.filter);
         }).catch(function () { btn.disabled = false; notify.error('Could not update the order. Please try again.'); });
     });
@@ -481,7 +493,7 @@
             cell.classList.add(tableState[next][0]);
             cell.title = cell.title.replace(/·.*$/, '· ' + tableState[next][1]);
             notify.success(cell.querySelector('strong').textContent + ' is now ' + tableState[next][1].toLowerCase() + '.');
-            document.getElementById('fpFree').textContent = document.querySelectorAll('#fpGrid .fp-cell[data-status="available"]').length;
+            refreshTables();
         }).catch(function () { notify.error('Could not update the table. Please try again.'); })
           .finally(function () { cell.disabled = false; });
     });

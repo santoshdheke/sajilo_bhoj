@@ -275,3 +275,15 @@ img,svg,video,canvas{max-width:100%}
   body.sb-open{overflow:hidden}
   .sidebar{z-index:1050}
 }
+
+/* Header search results + notification bell */
+.search-drop{position:absolute;z-index:1050;top:calc(100% + 8px);left:0;right:0;min-width:280px;max-height:min(420px,70vh);overflow-y:auto;background:#fff;border-radius:16px;box-shadow:0 16px 40px rgba(15,40,25,.18);padding:8px}
+.bell-menu{width:330px;max-width:90vw;max-height:min(440px,70vh);overflow-y:auto;border:0;border-radius:16px;box-shadow:0 16px 40px rgba(15,40,25,.18);padding:8px}
+.search-drop h6,.bell-menu h6{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:#6c7a70;margin:0;padding:8px 10px 4px}
+.search-drop p,.bell-menu p{margin:0;padding:14px 10px;color:#6c7a70;font-size:.88rem;text-align:center}
+.search-drop a,.bell-menu .dropdown-item{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:11px;color:#14201a;text-decoration:none;white-space:normal}
+.search-drop a:hover,.search-drop a:focus,.bell-menu .dropdown-item:hover{background:color-mix(in srgb,var(--primary) 9%,white);color:#14201a}
+.search-drop a .bi,.bell-menu .dropdown-item .bi{position:static;transform:none;color:var(--primary);font-size:1.1rem;flex-shrink:0}
+.search-drop strong,.search-drop small,.bell-menu strong,.bell-menu small{display:block;line-height:1.35}
+.search-drop strong,.bell-menu strong{font-size:.9rem;font-weight:600}
+.search-drop small,.bell-menu small{font-size:.78rem;color:#6c7a70}

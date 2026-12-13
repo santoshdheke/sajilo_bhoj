@@ -12,6 +12,8 @@ use Modules\Restaurant\Models\KitchenColumn;
 use Modules\Restaurant\Models\MenuItem;
 use Modules\Restaurant\Models\Order;
 use Modules\Restaurant\Models\OrderItem;
+use Modules\Restaurant\Support\LocalTime;
+use Modules\Restaurant\Support\OrderStatus;
 
 /**
  * Orders for the mobile app: place, update, cancel items, list (filter by status), show and change status.
@@ -20,14 +22,12 @@ use Modules\Restaurant\Models\OrderItem;
  */
 class OrderController extends Controller
 {
-    public const CLOSED_STATUSES = ['served', 'cancelled'];
-
     private const RELATIONS = ['allItems.canceller:id,name', 'table:id,table_no,room_id', 'creator:id,name'];
 
     /** All statuses an order can have, in board order. */
     public function statuses(): JsonResponse
     {
-        return response()->json(['data' => $this->statusList()]);
+        return response()->json(['data' => OrderStatus::all()]);
     }
 
     public function index(Request $request): JsonResponse
@@ -46,15 +46,15 @@ class OrderController extends Controller
 
         if ($request->filled('status')) {
             match ($request->status) {
-                'open'   => $query->whereNotIn('status', self::CLOSED_STATUSES),
-                'closed' => $query->whereIn('status', self::CLOSED_STATUSES),
+                'open'   => $query->whereNotIn('status', OrderStatus::CLOSED),
+                'closed' => $query->whereIn('status', OrderStatus::CLOSED),
                 default  => $query->whereIn('status', explode(',', $request->status)),
             };
         }
 
         $query->when($request->filled('table_id'), fn ($q) => $q->where('table_id', $request->table_id))
             ->when($request->filled('type'), fn ($q) => $q->where('order_type', $request->type))
-            ->when($request->filled('date'), fn ($q) => $q->whereDate('created_at', $request->date))
+            ->when($request->filled('date'), fn ($q) => $q->whereBetween('created_at', LocalTime::day($request->date)))
             ->when($request->boolean('mine'), fn ($q) => $q->where('created_by', $request->user('staff_api')->id))
             ->when($request->filled('search'), function ($q) use ($request) {
                 $s = $request->search;
@@ -62,7 +62,7 @@ class OrderController extends Controller
             });
 
         $orders = $query->paginate($request->integer('per_page', 20))->withQueryString();
-        $labels = collect($this->statusList())->pluck('name', 'slug');
+        $labels = collect(OrderStatus::all())->pluck('name', 'slug');
 
         return response()->json([
             'data' => $orders->getCollection()->map(fn (Order $o) => $this->orderPayload($o, $labels))->values(),
@@ -71,7 +71,7 @@ class OrderController extends Controller
                 'last_page'    => $orders->lastPage(),
                 'per_page'     => $orders->perPage(),
                 'total'        => $orders->total(),
-                'counts'       => Order::when($request->filled('date'), fn ($q) => $q->whereDate('created_at', $request->date))
+                'counts'       => Order::when($request->filled('date'), fn ($q) => $q->whereBetween('created_at', LocalTime::day($request->date)))
                     ->select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status'),
             ],
         ]);
@@ -277,7 +277,7 @@ class OrderController extends Controller
     {
         $order = Order::findOrFail($id);
 
-        $request->validate(['status' => ['required', 'string', Rule::in(collect($this->statusList())->pluck('slug'))]]);
+        $request->validate(['status' => ['required', 'string', Rule::in(collect(OrderStatus::all())->pluck('slug'))]]);
 
         $order->update(['status' => $request->status]);
         $order->load(self::RELATIONS);
@@ -287,7 +287,7 @@ class OrderController extends Controller
 
     private function rejectIfClosed(Order $order): ?JsonResponse
     {
-        return in_array($order->status, self::CLOSED_STATUSES, true)
+        return in_array($order->status, OrderStatus::CLOSED, true)
             ? response()->json(['message' => "This order is {$order->status} and can no longer be changed."], 422)
             : null;
     }
@@ -329,25 +329,9 @@ class OrderController extends Controller
         }
     }
 
-    /** Kitchen columns of the branch, then served and cancelled. */
-    private function statusList(): array
-    {
-        $columns = KitchenColumn::orderBy('sort_order')->get(['name', 'slug', 'color'])
-            ->map(fn ($c) => ['slug' => $c->slug, 'name' => $c->name, 'color' => $c->color, 'is_closed' => false]);
-
-        if ($columns->isEmpty()) {
-            $columns = collect([['slug' => 'pending', 'name' => 'Pending', 'color' => 'warning', 'is_closed' => false]]);
-        }
-
-        return $columns->reject(fn ($c) => in_array($c['slug'], self::CLOSED_STATUSES, true))
-            ->push(['slug' => 'served', 'name' => 'Served', 'color' => 'blue', 'is_closed' => true])
-            ->push(['slug' => 'cancelled', 'name' => 'Cancelled', 'color' => 'red', 'is_closed' => true])
-            ->values()->all();
-    }
-
     private function orderPayload(Order $order, $labels = null): array
     {
-        $labels ??= collect($this->statusList())->pluck('name', 'slug');
+        $labels ??= collect(OrderStatus::all())->pluck('name', 'slug');
 
         return [
             'id'              => $order->id,
@@ -362,6 +346,7 @@ class OrderController extends Controller
             'created_by'      => $order->creator ? ['id' => $order->creator->id, 'name' => $order->creator->name] : null,
             'subtotal'        => (float) $order->subtotal,
             'discount'        => (float) $order->discount,
+            'tax_percent'     => (float) $order->tax_percent,
             'tax'             => (float) $order->tax,
             'grand_total'     => (float) $order->grand_total,
             // Active items make up the totals; cancelled ones are listed for the record.

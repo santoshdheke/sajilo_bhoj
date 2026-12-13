@@ -205,10 +205,11 @@ const initials = n => n.trim().split(/\s+/).map(w => w[0].toUpperCase()).slice(0
 const roleOf = id => roles.find(r => r.id === Number(id));
 const color = id => COLORS[Number(id) % COLORS.length];
 
-async function api(url, method, body) {
+// silent: the page shows its own, more exact message, so the global toast is skipped.
+async function api(url, method, body, silent = false) {
     let res;
     try {
-        res = await fetch(url, { method, headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':CSRF}, body: body ? JSON.stringify(body) : undefined });
+        res = await fetch(url, { method, headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':CSRF, ...(silent ? {'X-Silent-Toast':'1'} : {})}, body: body ? JSON.stringify(body) : undefined });
     } catch (e) { return { ok: false, error: 'Network error. Please check your connection.' }; }
     const data = await res.json().catch(() => ({}));
     if (res.ok) return { ok: true, data };
@@ -240,6 +241,7 @@ function renderStaff() {
     const q = document.getElementById('userSearch').value.trim().toLowerCase();
     const list = staff.filter(u => !q || [u.name, u.email, u.role_name || ''].some(v => v.toLowerCase().includes(q)));
     document.getElementById('staffCount').textContent = staff.length;
+    setPlanUsage('staff', staff.filter(u => !roleOf(u.role_id)?.is_owner).length); // owners don't count toward the plan
     document.getElementById('userTbody').innerHTML = list.length ? list.map(u => {
         const c = color(u.id), r = roleOf(u.role_id), me = u.id === ME;
         return `<tr data-id="${u.id}" class="${u.is_active ? '' : 'is-off'}">
@@ -269,7 +271,7 @@ document.getElementById('addSaveBtn').addEventListener('click', async e => {
     showErr('addError');
     if (!body.name || !body.email || !body.password) return showErr('addError', 'Name, email and password are required.');
     busy(saveBtn, true);
-    const r = await api('/admin/user', 'POST', body);
+    const r = await api('/admin/user', 'POST', body, true);
     busy(saveBtn, false);
     if (!r.ok) return showErr('addError', r.error);
     staff.unshift(r.data); bumpRoleCount(r.data.role_id, 1);
@@ -325,11 +327,11 @@ function bumpRoleCount(roleId, by) { const r = roleOf(roleId); if (r) r.users_co
 function renderRoles() {
     document.getElementById('roleCount').textContent = roles.length;
     document.getElementById('roleGrid').innerHTML = roles.map(r => {
-        const perms = r.is_owner ? '<span class="perm">Everything</span>'
+        const perms = r.is_owner ? '<span class="perm">Everything in your plan</span>'
             : r.permissions.filter(p => LABELS[p]).map(p => `<span class="perm">${esc(LABELS[p])}</span>`).join('');
         return `<div class="role-card" data-id="${r.id}">
             <h6><span class="dot" style="background:${color(r.id)}"></span>${esc(r.name)}${r.is_owner ? ' <i class="bi bi-star-fill" style="color:#f5a524;font-size:.85rem" title="Full access"></i>' : ''}</h6>
-            ${r.description ? `<p class="desc">${esc(r.description)}</p>` : ''}
+            ${r.is_owner ? '<p class="desc">Full access to every section your plan includes.</p>' : r.description ? `<p class="desc">${esc(r.description)}</p>` : ''}
             <div class="perms">${perms}</div>
             <div class="foot"><span><i class="bi bi-people me-1"></i>${r.users_count} staff</span>
                 ${r.is_owner ? '<span class="small">Full access · locked</span>' : `<div class="d-flex gap-1">
@@ -373,7 +375,7 @@ document.getElementById('roleSaveBtn').addEventListener('click', async e => {
     showErr('roleError');
     if (!body.name) return showErr('roleError', 'Please give the role a name.');
     busy(saveBtn, true);
-    const r = await api(id ? `/admin/roles/${id}` : '/admin/roles', id ? 'PUT' : 'POST', body);
+    const r = await api(id ? `/admin/roles/${id}` : '/admin/roles', id ? 'PUT' : 'POST', body, true);
     busy(saveBtn, false);
     if (!r.ok) return showErr('roleError', r.error);
     const role = { id: r.data.id, name: r.data.name, description: r.data.description, permissions: r.data.permissions,

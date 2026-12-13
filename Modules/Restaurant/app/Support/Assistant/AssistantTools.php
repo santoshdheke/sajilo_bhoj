@@ -20,6 +20,8 @@ use Modules\Restaurant\Models\User;
 use Modules\Restaurant\Models\WalletTransaction;
 use Modules\Restaurant\Models\WithdrawalRequest;
 use App\Billing\Billing;
+use Modules\Restaurant\Support\LocalTime;
+use Modules\Restaurant\Support\OrderStatus;
 use Modules\Restaurant\Support\Tenancy;
 
 /**
@@ -61,7 +63,7 @@ class AssistantTools
                 'limit'      => ['type' => 'integer', 'description' => '1-25. Default 10.'],
             ]],
             'order_details' => ['orders.manage', 'One order with its items, quantities, prices, notes, discount, tax and total.', [
-                'order_no' => ['type' => 'string', 'description' => 'The order number, e.g. ORD-20261125-0001'],
+                'order_no' => ['type' => 'string', 'description' => 'The order number, e.g. ORD-0001'],
             ], ['order_no']],
             'kitchen_queue' => ['kitchen.manage', 'Orders still in the kitchen (pending, confirmed, preparing, ready) with their items and how long ago they came in.', []],
             'tables_status' => ['tables.manage', 'Every table with its room, capacity and status (available / occupied / reserved / cleaning), plus counts per status.', []],
@@ -172,7 +174,7 @@ class AssistantTools
 
         return ['orders' => $q->limit($this->limit($in, 10))->get()->map(fn (Order $o) => [
             'order_no' => $o->order_no,
-            'time'     => $o->created_at?->format('d M Y h:i A'),
+            'time'     => LocalTime::format($o->created_at, 'd M Y h:i A'),
             'type'     => $o->order_type,
             'table'    => $o->table?->table_no,
             'customer' => $o->customer_name,
@@ -190,7 +192,7 @@ class AssistantTools
 
         return [
             'order_no' => $order->order_no,
-            'time'     => $order->created_at?->format('d M Y h:i A'),
+            'time'     => LocalTime::format($order->created_at, 'd M Y h:i A'),
             'type'     => $order->order_type,
             'table'    => $order->table?->table_no,
             'customer' => $order->customer_name,
@@ -206,7 +208,7 @@ class AssistantTools
 
     private function kitchenQueue(array $in): array
     {
-        $orders = Order::with(['items', 'table'])->whereIn('status', ['pending', 'confirmed', 'preparing', 'ready'])
+        $orders = Order::with(['items', 'table'])->whereNotIn('status', OrderStatus::CLOSED)
             ->oldest('id')->limit(self::MAX_ROWS)->get();
 
         return [
@@ -234,10 +236,10 @@ class AssistantTools
 
     private function listBookings(array $in): array
     {
-        $date = $this->date($in['date'] ?? null) ?? today();
+        $date = $this->date($in['date'] ?? null) ?? Carbon::parse(LocalTime::today());
         // Bookings have no tenant scope of their own: only through this restaurant's tables.
         $q = TableBooking::with('floorTable')->whereIn('table_id', FloorTable::select('id'))
-            ->whereDate('booking_date', $date)->orderBy('booking_time');
+            ->whereDate('booking_date', $date->toDateString())->orderBy('booking_time');
         if (! empty($in['status'])) {
             $q->where('status', $in['status']);
         }
@@ -363,7 +365,7 @@ class AssistantTools
             'credit_limit'       => $this->money(Billing::creditLimit()),
             'balance_lasts_days' => $runway !== null ? round($runway, 1) : null,
             'recent_history'     => WalletTransaction::latest('id')->limit(8)->get()->map(fn ($t) => [
-                'type' => $t->type, 'amount' => $this->money($t->amount), 'note' => $t->note, 'date' => $t->created_at?->format('d M Y h:i A'),
+                'type' => $t->type, 'amount' => $this->money($t->amount), 'note' => $t->note, 'date' => LocalTime::format($t->created_at, 'd M Y h:i A'),
             ]),
             'refer_and_earn'     => [
                 'bonus_percent'      => Billing::referralPercent(),
@@ -383,9 +385,9 @@ class AssistantTools
     /** @return array{0: Carbon, 1: Carbon, 2: string} */
     private function period(string $period): array
     {
-        $now = now();
+        $now = LocalTime::now();
 
-        return match ($period) {
+        [$from, $to, $label] = match ($period) {
             'yesterday'   => [$now->copy()->subDay()->startOfDay(), $now->copy()->subDay()->endOfDay(), 'yesterday'],
             'last_7_days' => [$now->copy()->subDays(6)->startOfDay(), $now->copy()->endOfDay(), 'last 7 days'],
             'this_week'   => [$now->copy()->startOfWeek(), $now->copy()->endOfDay(), 'this week'],
@@ -395,6 +397,8 @@ class AssistantTools
             'all_time'    => [Carbon::create(2000), $now->copy()->endOfDay(), 'all time'],
             default       => [$now->copy()->startOfDay(), $now->copy()->endOfDay(), 'today'],
         };
+
+        return [...LocalTime::utc($from, $to), $label]; // created_at is stored in UTC
     }
 
     private function date(?string $value): ?Carbon

@@ -4,7 +4,23 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard - RestoPro Admin</title>
+    @php
+        // Browser tab title: the page's name, then the restaurant's.
+        $pageTitles = [
+            'admin.dashboard.*' => 'Dashboard', 'admin.table.*' => 'Tables', 'admin.message.*' => 'Messages', 'admin.order.*' => 'Orders',
+            'admin.kitchen.*' => 'Kitchen Display', 'admin.billing.*' => 'Billing', 'admin.menu.*' => 'Menu', 'admin.menu_category.*' => 'Menu Categories',
+            'admin.supplier.*' => 'Suppliers', 'admin.inventory.*' => 'Inventory', 'admin.purchase_order.*' => 'Purchase Orders', 'admin.report.*' => 'Reports',
+            'admin.customer.*' => 'Customers', 'admin.user.*' => 'Users & Roles', 'admin.subscription.referrals*' => 'Refer & Earn', 'admin.subscription.*' => 'Balance & Subscription',
+            'admin.profile.*' => 'Profile', 'admin.settings.navigation.*' => 'Navigation Menu', 'admin.settings.mobile_app.*' => 'Mobile App', 'admin.settings.*' => 'Settings',
+        ];
+        $pageTitle = collect($pageTitles)->first(fn ($title, $route) => request()->routeIs($route)) ?? 'Admin';
+        if (request()->routeIs('admin.settings.index')) {
+            $pageTitle = (\Modules\Restaurant\Http\Controllers\Admin\SettingController::SECTIONS[request()->route('section', 'general')]['label'] ?? 'General') . ' Settings';
+        }
+        $openOrders    = auth()->user()?->hasPermission('orders.manage') ? \Modules\Restaurant\Models\Order::whereNotIn('status', \Modules\Restaurant\Support\OrderStatus::CLOSED)->count() : 0;
+        $notifications = auth()->user() ? \Modules\Restaurant\Support\Notifications::for(auth()->user()) : collect();
+    @endphp
+    <title>{{ $pageTitle }} - {{ $brandName }} Admin</title>
     @include('restaurant::partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,9 +61,12 @@
             @if(auth()->user()?->hasPermission('tables.manage'))
             <a class="nav-link{{ Request::is('admin/tables') ? ' active' : '' }}" href="{{ route('admin.table.index') }}"><i class="bi bi-grid-3x3-gap"></i> Tables</a>
             @endif
+            @if(auth()->user()?->hasPermission('tables.manage'))
+            <a class="nav-link{{ Request::is('admin/messages') ? ' active' : '' }}" href="{{ route('admin.message.index') }}"><i class="bi bi-envelope"></i> Messages</a>
+            @endif
             @if(auth()->user()?->hasPermission('orders.manage'))
             <a class="nav-link{{ Request::is('admin/orders') ? ' active' : '' }}" href="{{ route('admin.order.index') }}"><i class="bi bi-receipt"></i> Orders <span
-                    class="badge">24</span></a>
+                    class="badge {{ $openOrders ? '' : 'd-none' }}" id="navOpenOrders" title="Open orders">{{ $openOrders }}</span></a>
             @endif
             @if(auth()->user()?->hasPermission('kitchen.manage'))
             <a class="nav-link{{ Request::is('admin/kitchen') ? ' active' : '' }}" href="{{ route('admin.kitchen.index') }}"><i class="bi bi-fire"></i> Kitchen Display</a>
@@ -146,14 +165,25 @@
                 </svg>
                 <div class="d-flex align-items-center gap-3 flex-grow-1 position-relative">
                     <button class="menu-btn" type="button" aria-label="Toggle menu"><i class="bi bi-list"></i></button>
-                    <div class="search-box"><i class="bi bi-search"></i><input class="form-control"
-                            placeholder="Search orders, tables, menu items..."></div>
+                    <form class="search-box" id="adminSearch" role="search" autocomplete="off"><i class="bi bi-search"></i><input class="form-control" type="search"
+                            placeholder="Search orders, tables, menu items..." aria-label="Search orders, tables and menu items" maxlength="100">
+                        <div class="search-drop" hidden></div></form>
                 </div>
                 <div class="top-actions position-relative">
                     @if (auth()->user()?->hasPermission('users.manage'))
                         @include('restaurant::admin.theme_one.component._subscription-chip')
                     @endif
-                    <button class="bell-btn" type="button" aria-label="Notifications"><i class="bi bi-bell"></i><span class="dot"></span></button>
+                    <div class="dropdown">
+                        <button class="bell-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications ({{ $notifications->count() }})"><i class="bi bi-bell"></i>@if ($notifications->isNotEmpty())<span class="dot"></span>@endif</button>
+                        <div class="dropdown-menu dropdown-menu-end bell-menu">
+                            <h6>Notifications</h6>
+                            @forelse ($notifications as $n)
+                                <a class="dropdown-item" href="{{ $n['url'] }}"><i class="bi {{ $n['icon'] }}"></i><span><strong>{{ $n['title'] }}</strong><small>{{ $n['sub'] }}</small></span></a>
+                            @empty
+                                <p>You're all caught up.</p>
+                            @endforelse
+                        </div>
+                    </div>
                     <div class="dropdown">
                         <button class="user-chip" data-bs-toggle="dropdown" aria-expanded="false">
                             <span class="avatar">{{ auth()->user()?->initials ?: 'U' }}</span>
@@ -200,6 +230,52 @@
         else { document.body.classList.toggle('sb-collapsed'); try { localStorage.setItem('sbCollapsed', document.body.classList.contains('sb-collapsed') ? '1' : ''); } catch (e) {} }
     });
     try { if (localStorage.getItem('sbCollapsed') === '1' && window.innerWidth >= 992) document.body.classList.add('sb-collapsed'); } catch (e) {}
+
+    // Header search: results while typing; Enter opens the first one.
+    (function () {
+        var form = document.getElementById('adminSearch'); if (!form) return;
+        var input = form.querySelector('input'), drop = form.querySelector('.search-drop'), url = @json(route('admin.search')), timer, asked = 0;
+        function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; }
+        function render(list) {
+            var group = '';
+            drop.innerHTML = list.length ? list.map(function (r) {
+                var head = r.group !== group ? '<h6>' + esc(r.group) + '</h6>' : ''; group = r.group;
+                return head + '<a href="' + esc(r.url).replace(/"/g, '&quot;') + '"><i class="bi ' + r.icon + '"></i><span><strong>' + esc(r.title) + '</strong><small>' + esc(r.sub) + '</small></span></a>';
+            }).join('') : '<p>Nothing found.</p>';
+            drop.hidden = false;
+        }
+        function search() {
+            var q = input.value.trim(), mine = ++asked;
+            if (!q) { drop.hidden = true; return Promise.resolve(); }
+            return fetch(url + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { if (!r.ok) throw r; return r.json(); })
+                .then(function (d) { if (mine === asked) render(d.results); })
+                .catch(function () { if (mine === asked) { drop.innerHTML = '<p>Search failed. Please try again.</p>'; drop.hidden = false; } });
+        }
+        input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(search, 250); });
+        input.addEventListener('focus', function () { if (input.value.trim() && drop.innerHTML) drop.hidden = false; });
+        form.addEventListener('submit', function (e) {
+            e.preventDefault(); clearTimeout(timer);
+            search().then(function () { drop.querySelector('a')?.click(); });
+        });
+        document.addEventListener('click', function (e) { if (!form.contains(e.target)) drop.hidden = true; });
+        form.addEventListener('keydown', function (e) { if (e.key === 'Escape') drop.hidden = true; });
+    })();
+
+    // Numbers shown in more than one place, kept right without a reload.
+    window.bumpOpenOrders = function (by) {
+        var el = document.getElementById('navOpenOrders'); if (!el) return;
+        var n = Math.max(0, (parseInt(el.textContent) || 0) + by);
+        el.textContent = n; el.classList.toggle('d-none', !n);
+    };
+    window.setPlanUsage = function (key, used) {
+        var el = document.querySelector('.plan-usage[data-key="' + key + '"]'); if (!el) return;
+        var limit = Number(el.dataset.limit), full = used >= limit;
+        el.querySelector('.pu-used').textContent = used.toLocaleString('en-US');
+        el.classList.toggle('full', full); el.classList.toggle('near', !full && used >= 0.8 * limit);
+        el.querySelector('.bi').className = 'bi ' + (full ? 'bi-exclamation-circle-fill' : 'bi-pie-chart-fill');
+        el.querySelector('.pu-note').hidden = !full;
+    };
 
     // Bootstrap modals must live directly under <body>, otherwise the backdrop can cover them.
     document.addEventListener('show.bs.modal', function (e) {
@@ -251,7 +327,7 @@
         var NOUNS = {
             'bookings': 'Booking', 'chairs': 'Chair', 'customers': 'Customer',
             'inventory-categories': 'Category', 'inventory-items': 'Inventory item', 'kitchen/columns': 'Column',
-            'kitchen/orders': 'Order', 'menu': 'Menu item', 'menu-category': 'Category', 'orders': 'Order',
+            'kitchen/orders': 'Order', 'messages': 'Message', 'menu': 'Menu item', 'menu-category': 'Category', 'orders': 'Order',
             'purchase-orders': 'Purchase order', 'rooms': 'Room', 'settings/navigation': 'Menu link',
             'suppliers': 'Supplier', 'table-photos': 'Photo', 'tables': 'Table', 'user': 'User'
         };

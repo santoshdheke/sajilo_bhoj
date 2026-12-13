@@ -8,6 +8,8 @@ use Modules\Restaurant\Models\MenuCategory;
 use Modules\Restaurant\Models\MenuItem;
 use Modules\Restaurant\Models\Room;
 use Modules\Restaurant\Models\TableBooking;
+use Modules\Restaurant\Support\Bookings;
+use Modules\Restaurant\Support\LocalTime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -40,7 +42,7 @@ class TableController extends Controller
 
         // Today's bookings for this table
         $todayBookings = TableBooking::where('table_id', $table->id)
-            ->whereDate('booking_date', today())
+            ->whereDate('booking_date', LocalTime::today())
             ->whereIn('status', ['pending', 'confirmed'])
             ->orderBy('booking_time')
             ->get();
@@ -64,19 +66,8 @@ class TableController extends Controller
 
     public function book(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'table_id'       => 'required|exists:restaurant.tables,id',
-            'name'           => 'required|string|max:100',
-            'phone'          => 'nullable|string|max:20',
-            'email'          => 'nullable|email|max:100',
-            'booking_date'   => 'required|date|after_or_equal:today',
-            'booking_time'   => 'required',
-            'party_size'     => 'required|integer|min:1|max:50',
-            'notes'          => 'nullable|string|max:500',
-        ]);
+        Bookings::create($request->validate(['table_id' => ['required', Bookings::tableRule()]] + Bookings::rules()));
 
-        TableBooking::create($data + ['status' => 'pending']);
-
-        return back()->with('success', 'Your booking is confirmed! We\'ll reach out to you shortly.');
+        return back()->with('success', 'Your booking request was sent! We\'ll confirm it shortly.');
     }
 }

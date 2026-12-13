@@ -9,7 +9,9 @@ use Modules\Restaurant\Models\MenuCategory;
 use Modules\Restaurant\Models\MenuItem;
 use Modules\Restaurant\Models\Order;
 use Modules\Restaurant\Models\Setting;
+use Modules\Restaurant\Support\Bookings;
 use Modules\Restaurant\Support\DefaultKitchen;
+use Modules\Restaurant\Support\Tax;
 use Modules\Restaurant\Support\Tenancy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +46,7 @@ class KitchenController extends Controller
         $companyId = Tenancy::company()?->id;
         $currency  = ($companyId ? Setting::getValue($companyId, 'currency') : null) ?: 'NPR';
 
-        return view('restaurant::admin.theme_one.kitchen.index', compact('columns', 'tables', 'menuCategories', 'currency'));
+        return view('restaurant::admin.theme_one.kitchen.index', compact('columns', 'tables', 'menuCategories', 'currency') + ['taxPercent' => Tax::percent()]);
     }
 
     // ── Orders ──────────────────────────────────────────────────
@@ -60,7 +62,7 @@ class KitchenController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'table_id'            => 'required|exists:restaurant.tables,id',
+            'table_id'            => ['required', Bookings::tableRule()],
             'customer_name'       => 'nullable|string|max:100',
             'notes'               => 'nullable|string|max:500',
             'items'               => 'required|array|min:1',

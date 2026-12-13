@@ -2,12 +2,22 @@
 
 namespace Modules\Restaurant\Support;
 
+use Modules\Restaurant\Models\Setting;
+
 /**
  * Formats prices in the restaurant's currency (Settings → General → Currency).
  */
 class Money
 {
     public const SYMBOLS = ['NPR' => 'Rs.', 'USD' => '$', 'INR' => '₹', 'EUR' => '€', 'GBP' => '£'];
+
+    /** Currency code of the current restaurant. */
+    public static function code(): string
+    {
+        $company = Tenancy::company();
+
+        return ($company ? Setting::getValue($company->id, 'currency') : null) ?: 'NPR';
+    }
 
     public static function symbol(?string $code): string
     {

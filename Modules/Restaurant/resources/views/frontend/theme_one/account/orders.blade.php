@@ -29,7 +29,7 @@
                 <span class="ic"><i class="bi {{ $order->order_type === 'delivery' ? 'bi-scooter' : ($order->order_type === 'takeaway' ? 'bi-bag' : 'bi-cup-hot') }}"></i></span>
                 <div style="min-width:0;">
                     <div class="t">{{ $order->order_no }}</div>
-                    <div class="m">{{ $order->created_at->format('d M Y, h:i A') }} · {{ $order->order_type_label }}</div>
+                    <div class="m">{{ \Modules\Restaurant\Support\LocalTime::format($order->created_at) }} · {{ $order->order_type_label }}</div>
                     <div class="items">{{ $order->items->map(fn ($i) => $i->quantity . '× ' . $i->name)->implode(', ') }}</div>
                 </div>
                 <div class="r"><span class="amt">{{ UI::money($order->grand_total, $currencySymbol ?? null) }}</span><span class="st {{ $cls }}"><i class="bi {{ $icon }}"></i>{{ $label }}</span></div>

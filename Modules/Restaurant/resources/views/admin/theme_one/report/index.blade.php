@@ -30,17 +30,17 @@
 
 <div class="page-title mb-4">
     <h2>Reports</h2>
-    <p>{{ now()->format('F Y') }} performance — revenue, orders, and top items.</p>
+    <p>{{ \Modules\Restaurant\Support\LocalTime::now()->format('F Y') }} performance — revenue, orders, and top items.</p>
 </div>
 
 {{-- Stats --}}
 <div class="row g-3 mb-4">
     @php
     $statRows = [
-        ['Monthly Revenue',  '$'.number_format($monthRevenue,2),  'bi-graph-up-arrow',  'color-mix(in srgb, var(--primary) 12%, white)','var(--primary)', 'This month'],
-        ['Today\'s Revenue', '$'.number_format($todayRevenue,2),  'bi-currency-dollar', 'color-mix(in srgb, var(--primary) 16%, white)','color-mix(in srgb, var(--primary) 60%, black)', today()->format('d M Y')],
+        ['Monthly Revenue',  $currencySymbol.' '.number_format($monthRevenue,2),  'bi-graph-up-arrow',  'color-mix(in srgb, var(--primary) 12%, white)','var(--primary)', 'This month'],
+        ['Today\'s Revenue', $currencySymbol.' '.number_format($todayRevenue,2),  'bi-cash-stack', 'color-mix(in srgb, var(--primary) 16%, white)','color-mix(in srgb, var(--primary) 60%, black)', \Modules\Restaurant\Support\LocalTime::now()->format('d M Y')],
         ['Orders Served',    $totalOrders,                         'bi-bag-check-fill',  'color-mix(in srgb, color-mix(in srgb, var(--primary) 80%, #f59e0b) 16%, white)','color-mix(in srgb, var(--primary) 80%, #f59e0b)', 'This month'],
-        ['Avg Order Value',  '$'.number_format($avgOrderValue,2), 'bi-receipt',         'color-mix(in srgb, var(--primary) 8%, white)','color-mix(in srgb, var(--primary) 65%, white)', 'Per order'],
+        ['Avg Order Value',  $currencySymbol.' '.number_format($avgOrderValue,2), 'bi-receipt',         'color-mix(in srgb, var(--primary) 8%, white)','color-mix(in srgb, var(--primary) 65%, white)', 'Per order'],
         ['Bookings',         $totalBookings,                       'bi-calendar-check',  'color-mix(in srgb, var(--primary) 20%, white)','color-mix(in srgb, var(--primary) 50%, black)', 'This month'],
     ];
     @endphp
@@ -72,15 +72,15 @@
                     @php $h = round(($chartRevenue[$i] / $maxRev) * 140); @endphp
                     <div class="bar-col">
                         <div class="bar-fill" style="height:{{ max($h,4) }}px;"
-                             title="{{ $label }}: ${{ number_format($chartRevenue[$i],2) }}"></div>
+                             title="{{ $label }}: {{ $currencySymbol }} {{ number_format($chartRevenue[$i],2) }}"></div>
                         <div class="bar-label">{{ $i % 2 === 0 ? $label : '' }}</div>
                     </div>
                     @endforeach
                 </div>
                 <div class="d-flex justify-content-between mt-2" style="font-size:.74rem;color:var(--muted);">
-                    <span>$0</span>
-                    <span>${{ number_format($maxRev/2,0) }}</span>
-                    <span>${{ number_format($maxRev,0) }}</span>
+                    <span>{{ $currencySymbol }} 0</span>
+                    <span>{{ $currencySymbol }} {{ number_format($maxRev/2,0) }}</span>
+                    <span>{{ $currencySymbol }} {{ number_format($maxRev,0) }}</span>
                 </div>
             </div>
         </div>
@@ -107,7 +107,7 @@
                     <div class="type-pct">{{ $pct }}%</div>
                 </div>
                 <div style="font-size:.75rem;color:var(--muted);margin:-6px 0 12px 20px;">
-                    {{ $t->cnt }} orders · ${{ number_format($t->revenue,2) }}
+                    {{ $t->cnt }} orders · {{ $currencySymbol }} {{ number_format($t->revenue,2) }}
                 </div>
                 @empty
                 <div class="text-muted text-center py-4" style="font-size:.85rem;">No order data yet.</div>
@@ -124,7 +124,7 @@
         <div class="card-soft table-card">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <h5 class="mb-0"><i class="bi bi-grid me-2 text-brand"></i>Category Performance</h5>
-                <span class="text-muted" style="font-size:.8rem;">{{ now()->format('M Y') }}</span>
+                <span class="text-muted" style="font-size:.8rem;">{{ \Modules\Restaurant\Support\LocalTime::now()->format('M Y') }}</span>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -142,7 +142,7 @@
                             <tr>
                                 <td class="fw-semibold">{{ $cat->name }}</td>
                                 <td class="text-center text-muted">{{ $cat->items }}</td>
-                                <td><span class="fw-bold">${{ number_format($cat->revenue,2) }}</span></td>
+                                <td><span class="fw-bold">{{ $currencySymbol }} {{ number_format($cat->revenue,2) }}</span></td>
                                 <td class="text-center fw-semibold">{{ $cat->orders }}</td>
                             </tr>
                             @empty
@@ -154,7 +154,7 @@
                             <tr style="background:#f8fbf9;">
                                 <td class="fw-bold">Total</td>
                                 <td class="text-center fw-bold">{{ $categoryStats->sum('items') }}</td>
-                                <td class="fw-bold text-brand">${{ number_format($categoryStats->sum('revenue'),2) }}</td>
+                                <td class="fw-bold text-brand">{{ $currencySymbol }} {{ number_format($categoryStats->sum('revenue'),2) }}</td>
                                 <td class="text-center fw-bold">{{ $categoryStats->sum('orders') }}</td>
                             </tr>
                         </tfoot>
@@ -184,7 +184,7 @@
                         </div>
                     </div>
                     <div class="text-end">
-                        <div class="fw-bold text-brand" style="font-size:.85rem;">${{ number_format($item->revenue,2) }}</div>
+                        <div class="fw-bold text-brand" style="font-size:.85rem;">{{ $currencySymbol }} {{ number_format($item->revenue,2) }}</div>
                     </div>
                 </div>
                 @empty

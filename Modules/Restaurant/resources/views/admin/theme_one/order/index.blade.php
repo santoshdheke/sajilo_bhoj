@@ -26,6 +26,7 @@
 .sfab.active    { border-color:currentColor; }
 .sfab-all.active       { background:#1f2937; color:#fff; border-color:#1f2937; }
 .sfab-pending.active   { background:#fff8e8; color:#9a6700; border-color:#f59e0b; }
+.sfab-confirmed.active { background:#fff1e6; color:#b45309; border-color:#f97316; }
 .sfab-preparing.active { background:#eef0ff; color:#3730a3; border-color:#6366f1; }
 .sfab-ready.active     { background:color-mix(in srgb, var(--primary) 10%, white); color:#065f46; border-color:#10b981; }
 .sfab-served.active    { background:color-mix(in srgb, var(--primary) 10%, white); color:var(--primary); border-color:var(--primary); }
@@ -147,8 +148,12 @@
                         <span class="text-muted">Subtotal</span>
                         <span id="detailSubtotal" class="fw-semibold"></span>
                     </div>
-                    <div class="d-flex justify-content-between mb-1" style="font-size:.88rem;">
-                        <span class="text-muted">VAT (10%)</span>
+                    <div class="d-flex justify-content-between mb-1 d-none" id="detailDiscountRow" style="font-size:.88rem;">
+                        <span class="text-muted">Discount</span>
+                        <span id="detailDiscount" class="fw-semibold"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1" id="detailVatRow" style="font-size:.88rem;">
+                        <span class="text-muted" id="detailVatLabel">VAT</span>
                         <span id="detailVat" class="fw-semibold"></span>
                     </div>
                     <div class="d-flex justify-content-between" style="font-size:1rem;">
@@ -220,7 +225,7 @@
             </div>
             <div class="modal-footer justify-content-between align-items-center">
                 <div class="text-muted" style="font-size:.82rem;">
-                    Total: <strong id="newOrderTotal">{{ $symbol }} 0</strong>
+                    Total: <strong id="newOrderTotal">{{ $symbol }} 0</strong> <span id="newOrderTax"></span>
                 </div>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -267,7 +272,7 @@
                 </div>
                 <div>
                     <div style="font-size:1.55rem;font-weight:800;line-height:1.1;">{{ $stats['pending'] }}</div>
-                    <div style="font-size:.76rem;color:var(--muted);">Pending</div>
+                    <div style="font-size:.76rem;color:var(--muted);">{{ $statuses['pending']['name'] ?? 'Pending' }}</div>
                 </div>
             </div>
         </div>
@@ -279,8 +284,8 @@
                     <i class="bi bi-fire"></i>
                 </div>
                 <div>
-                    <div style="font-size:1.55rem;font-weight:800;line-height:1.1;">{{ $stats['preparing'] }}</div>
-                    <div style="font-size:.76rem;color:var(--muted);">Preparing</div>
+                    <div style="font-size:1.55rem;font-weight:800;line-height:1.1;">{{ $stats['kitchen'] }}</div>
+                    <div style="font-size:.76rem;color:var(--muted);">In Kitchen</div>
                 </div>
             </div>
         </div>
@@ -289,10 +294,10 @@
         <div class="card-soft" style="padding:18px 20px;">
             <div class="d-flex align-items-center gap-3">
                 <div style="width:44px;height:44px;border-radius:50%;background:color-mix(in srgb, var(--primary) 12%, white);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">
-                    <i class="bi bi-currency-dollar"></i>
+                    <i class="bi bi-cash-stack"></i>
                 </div>
                 <div>
-                    <div style="font-size:1.55rem;font-weight:800;line-height:1.1;">${{ number_format($stats['revenue'], 2) }}</div>
+                    <div style="font-size:1.55rem;font-weight:800;line-height:1.1;">{{ $symbol }} {{ number_format($stats['revenue'], 2) }}</div>
                     <div style="font-size:.76rem;color:var(--muted);">Today's Revenue</div>
                 </div>
             </div>
@@ -341,16 +346,10 @@
             </div>
             <div class="vr"></div>
             <div class="d-flex gap-2 flex-wrap">
-                @foreach([
-                    'all'       => ['All',       'sfab-all'],
-                    'pending'   => ['Pending',   'sfab-pending'],
-                    'preparing' => ['Preparing', 'sfab-preparing'],
-                    'ready'     => ['Ready',     'sfab-ready'],
-                    'served'    => ['Served',    'sfab-served'],
-                    'cancelled' => ['Cancelled', 'sfab-cancelled'],
-                ] as $val => [$lbl, $cls])
-                <a href="#" class="sfab {{ $cls }} {{ request('status','all') === $val ? 'active' : '' }}"
-                   onclick="setFilter('status','{{ $val }}')">{{ $lbl }}</a>
+                <a href="#" class="sfab sfab-all {{ request('status','all') === 'all' ? 'active' : '' }}" onclick="setFilter('status','all')">All</a>
+                @foreach($statuses as $slug => $st)
+                <a href="#" class="sfab sfab-{{ $slug }} {{ request('status','all') === $slug ? 'active' : '' }}"
+                   onclick="setFilter('status','{{ $slug }}')">{{ $st['name'] }}</a>
                 @endforeach
             </div>
         </div>
@@ -395,23 +394,13 @@
                                 {{ $order->items->count() }} item{{ $order->items->count() !== 1 ? 's' : '' }}
                             </span>
                         </td>
-                        <td class="fw-bold">${{ number_format($order->grand_total, 2) }}</td>
+                        <td class="fw-bold">{{ $symbol }} {{ number_format($order->grand_total, 2) }}</td>
                         <td>
-                            @php
-                                $statusMap = [
-                                    'pending'   => ['status-pending',    'Pending'],
-                                    'preparing' => ['status-progress',   'Preparing'],
-                                    'ready'     => ['status-ready',      'Ready'],
-                                    'served'    => ['status-ready',      'Served'],
-                                    'cancelled' => ['status-cancelled',  'Cancelled'],
-                                ];
-                                [$cls, $lbl] = $statusMap[$order->status] ?? ['status-pending', ucfirst($order->status)];
-                            @endphp
-                            <span class="status-badge {{ $cls }}">{{ $lbl }}</span>
+                            <span class="status-badge {{ $statuses[$order->status]['badge'] ?? 'status-progress' }}">{{ $statuses[$order->status]['name'] ?? ucfirst($order->status) }}</span>
                         </td>
                         <td class="text-muted" style="font-size:.82rem;">
-                            {{ $order->created_at->format('h:i A') }}<br>
-                            <span style="font-size:.74rem;">{{ $order->created_at->format('d M') }}</span>
+                            {{ \Modules\Restaurant\Support\LocalTime::format($order->created_at, 'h:i A') }}<br>
+                            <span style="font-size:.74rem;">{{ \Modules\Restaurant\Support\LocalTime::format($order->created_at, 'd M') }}</span>
                         </td>
                         <td>
                             <div class="d-flex gap-1">
@@ -476,13 +465,8 @@ const CSRF = '{{ csrf_token() }}';
 const _detailModal   = new bootstrap.Modal(document.getElementById('orderDetailModal'));
 const _addOrderModal = new bootstrap.Modal(document.getElementById('addOrderModal'));
 
-const STATUS_MAP = {
-    pending:   { cls: 'status-pending',   label: 'Pending'   },
-    preparing: { cls: 'status-progress',  label: 'Preparing' },
-    ready:     { cls: 'status-ready',     label: 'Ready'     },
-    served:    { cls: 'status-ready',     label: 'Served'    },
-    cancelled: { cls: 'status-cancelled', label: 'Cancelled' },
-};
+// Same names and order as the kitchen board: { slug: { name, badge, ... } }
+const STATUSES = @json($statuses);
 
 const TYPE_MAP = {
     dine_in:  { icon: 'bi-table',  label: 'Dine In',  cls: 'type-dine_in'  },
@@ -498,7 +482,7 @@ function openOrder(id) {
         document.getElementById('detailOrderNo').textContent  = o.order_no;
         document.getElementById('detailTable').textContent    = o.table ? o.table.table_no : (TYPE_MAP[o.order_type]?.label || o.order_type);
         document.getElementById('detailCustomer').textContent = o.customer_name || 'Walk-in';
-        document.getElementById('detailTime').textContent     = new Date(o.created_at).toLocaleString();
+        document.getElementById('detailTime').textContent     = new Date(o.created_at).toLocaleString('en-GB', {timeZone: @json(\Modules\Restaurant\Support\LocalTime::zone()), day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true});
 
         const type = TYPE_MAP[o.order_type] || {icon:'bi-receipt', label:o.order_type, cls:''};
         document.getElementById('detailType').innerHTML =
@@ -513,34 +497,33 @@ function openOrder(id) {
         }
 
         // Items
-        let subtotal = 0;
         document.getElementById('detailItemsList').innerHTML = o.items.map(item => {
             const rowTotal = item.quantity * item.price;
-            subtotal += rowTotal;
             return `<div class="detail-item-row">
                 <div class="detail-qty">${item.quantity}×</div>
-                <div class="detail-name">${item.name}${item.note ? ` <span class="detail-note">${item.note}</span>` : ''}</div>
-                <div class="detail-price">$${parseFloat(item.price).toFixed(2)}</div>
-                <div class="detail-total">$${rowTotal.toFixed(2)}</div>
+                <div class="detail-name">${escH(item.name)}${item.note ? ` <span class="detail-note">${escH(item.note)}</span>` : ''}</div>
+                <div class="detail-price">${fmtMoney(item.price)}</div>
+                <div class="detail-total">${fmtMoney(rowTotal)}</div>
             </div>`;
         }).join('');
 
-        const vat   = subtotal * 0.10;
-        const grand = subtotal + vat;
-        document.getElementById('detailSubtotal').textContent = '$' + subtotal.toFixed(2);
-        document.getElementById('detailVat').textContent      = '$' + vat.toFixed(2);
-        document.getElementById('detailTotal').textContent    = '$' + grand.toFixed(2);
+        // The bill exactly as it was saved, so every page shows the same amounts.
+        document.getElementById('detailSubtotal').textContent = fmtMoney(o.subtotal);
+        document.getElementById('detailDiscount').textContent = '− ' + fmtMoney(o.discount);
+        document.getElementById('detailDiscountRow').classList.toggle('d-none', !Number(o.discount));
+        document.getElementById('detailVatRow').classList.toggle('d-none', !Number(o.tax_percent));
+        document.getElementById('detailVatLabel').textContent = `VAT (${Number(o.tax_percent)}%)`;
+        document.getElementById('detailVat').textContent      = fmtMoney(o.tax);
+        document.getElementById('detailTotal').textContent    = fmtMoney(o.grand_total);
 
         // Status buttons
         const btnWrap = document.getElementById('detailStatusBtns');
         btnWrap.innerHTML = '';
-        const statusFlow = ['pending','preparing','ready','served','cancelled'];
-        statusFlow.forEach(s => {
+        Object.values(STATUSES).forEach(({slug: s, name}) => {
             if (s === o.status) return;
-            const m   = STATUS_MAP[s] || {};
             const btn = document.createElement('button');
             btn.className = 'btn btn-sm btn-soft';
-            btn.textContent = m.label || s;
+            btn.textContent = name;
             btn.onclick = () => updateStatus(id, s, btn);
             btnWrap.appendChild(btn);
         });
@@ -589,7 +572,8 @@ toggleTableLabel();
 /* ══════════ New order: dish picker ══════════ */
 const MENU_ITEMS = @json($menuItems);
 const MENU_SYMBOL = @json($symbol);
-const fmtMoney = n => MENU_SYMBOL + ' ' + (Number(n) || 0).toLocaleString('en-US', {maximumFractionDigits: 2});
+const fmtMoney = n => MENU_SYMBOL + ' ' + (Number(n) || 0).toLocaleString('en-US', {minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2});
+const TAX_PERCENT = @json($taxPercent);
 const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // "Veg. Momo  (photo) Momo" — dish name, then its category photo and name.
@@ -668,7 +652,9 @@ function calcNewTotal() {
     document.querySelectorAll('#newItemsWrap .item-row-new').forEach(row => {
         total += (Number(row.dataset.price) || 0) * (parseInt(row.querySelector('.qty').value) || 1);
     });
-    document.getElementById('newOrderTotal').textContent = fmtMoney(total);
+    const tax = Math.round(total * TAX_PERCENT + 1e-6) / 100;
+    document.getElementById('newOrderTotal').textContent = fmtMoney(total + tax);
+    document.getElementById('newOrderTax').textContent = tax ? `(incl. VAT ${TAX_PERCENT}%: ${fmtMoney(tax)})` : '';
 }
 
 addItemField();

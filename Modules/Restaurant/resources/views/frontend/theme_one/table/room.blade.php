@@ -212,7 +212,6 @@
             @foreach($room->floorTables as $ft)
             @php
                 $photosJson  = $ft->photos->map(fn($p) => ['url' => Storage::url($p->path)])->toJson();
-                $unavailable = in_array($ft->status ?? 'available', ['occupied','cleaning']);
                 $statusMap   = ['available'=>['Available','tbl-status-available','check-circle'],
                                 'occupied' =>['Occupied', 'tbl-status-occupied', 'people-fill'],
                                 'reserved' =>['Reserved','tbl-status-reserved', 'bookmark-fill'],
@@ -243,7 +242,7 @@
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h5 class="fw-bold mb-0">{{ $ft->name }}</h5>
                             <span class="seats-badge">
-                                <i class="bi bi-person-seat-fill"></i> {{ $ft->chairs->count() }} seat(s)
+                                <i class="bi bi-person-seat-fill"></i> {{ $ft->seats() }} seat(s)
                             </span>
                         </div>
                         <p class="text-muted small mb-3">
@@ -257,16 +256,10 @@
                                class="btn btn-outline-secondary rounded-3 flex-shrink-0">
                                 <i class="bi bi-eye"></i>
                             </a>
-                            @if(!$unavailable)
                             <button class="btn btn-sb-primary flex-fill"
-                                    onclick="openBookingModal({{ $ft->id }}, '{{ addslashes($ft->name) }}', '{{ addslashes($room->name) }}', {{ $ft->chairs->count() }})">
+                                    onclick="openBookingModal({{ $ft->id }}, '{{ addslashes($ft->name) }}', '{{ addslashes($room->name) }}', {{ $ft->seats() }})">
                                 <i class="bi bi-calendar-check me-1"></i>Book This Table
                             </button>
-                            @else
-                            <button class="btn btn-secondary flex-fill" disabled>
-                                <i class="bi bi-{{ $stIco }} me-1"></i>{{ $stLbl }}
-                            </button>
-                            @endif
                         </div>
                     </div>
                 </div>
@@ -278,64 +271,7 @@
     </div>
 </section>
 
-{{-- ── Booking Modal ──────────────────────────────────── --}}
-<div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0" style="border-radius:22px;overflow:hidden;">
-            <div class="booking-modal-header">
-                <h5 class="text-white fw-bold mb-0"><i class="bi bi-calendar-check me-2"></i>Reserve a Table</h5>
-                <p class="text-white mb-0 opacity-75 small mt-1" id="bookingSubtitle"></p>
-            </div>
-            <button type="button" class="btn-close position-absolute top-0 end-0 m-3"
-                    data-bs-dismiss="modal" style="filter:invert(1);z-index:10;"></button>
-            <form action="{{ route('frontend.table.book') }}" method="POST">
-                @csrf
-                <input type="hidden" name="table_id" id="bookingTableId">
-                <div class="modal-body p-4">
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Your Name <span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-control rounded-3" required
-                                   placeholder="Full name" value="{{ old('name') }}">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Phone Number</label>
-                            <input type="tel" name="phone" class="form-control rounded-3"
-                                   placeholder="+977-98XXXXXXXX" value="{{ old('phone') }}">
-                        </div>
-                        <div class="col-sm-6">
-                            <label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
-                            <input type="date" name="booking_date" class="form-control rounded-3" required
-                                   min="{{ date('Y-m-d') }}" value="{{ old('booking_date') }}">
-                        </div>
-                        <div class="col-sm-6">
-                            <label class="form-label fw-semibold">Time <span class="text-danger">*</span></label>
-                            <input type="time" name="booking_time" class="form-control rounded-3" required
-                                   value="{{ old('booking_time') }}">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Party Size <span class="text-danger">*</span></label>
-                            <input type="number" name="party_size" class="form-control rounded-3"
-                                   required min="1" max="50" value="{{ old('party_size', 2) }}">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Special Requests</label>
-                            <textarea name="notes" class="form-control rounded-3" rows="2"
-                                      placeholder="Dietary needs, celebrations, seating preferences…">{{ old('notes') }}</textarea>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer border-0 pt-0 px-4 pb-4">
-                    <button type="button" class="btn btn-outline-secondary rounded-3 flex-fill"
-                            data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-sb-primary rounded-3 flex-fill">
-                        <i class="bi bi-check-lg me-1"></i>Confirm Booking
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+@include('restaurant::frontend.theme_one.table._booking-modal')
 
 {{-- ── Photo Lightbox (carousel) ───────────────────────── --}}
 <div class="modal fade" id="photoLightbox" tabindex="-1" aria-hidden="true">
@@ -363,16 +299,10 @@
     </div>
 </div>
 
+{{-- Pushed: the layout loads Bootstrap after the page content. --}}
+@push('scripts')
 <script>
-const _bookingModal  = new bootstrap.Modal(document.getElementById('bookingModal'));
 const _lightboxModal = new bootstrap.Modal(document.getElementById('photoLightbox'));
-
-function openBookingModal(tableId, tableName, roomName, seats) {
-    document.getElementById('bookingTableId').value = tableId;
-    document.getElementById('bookingSubtitle').textContent =
-        tableName + ' · ' + roomName + ' · ' + seats + ' seat(s)';
-    _bookingModal.show();
-}
 
 function openPhotoLightbox(photos, caption) {
     const inner = document.getElementById('lightboxCarouselInner');
@@ -389,4 +319,5 @@ function openPhotoLightbox(photos, caption) {
     _lightboxModal.show();
 }
 </script>
+@endpush
 @endsection
