@@ -22,7 +22,7 @@
     <div class="card-body px-3 pt-2 pb-3 d-flex flex-column">
         <a href="{{ $url }}" class="sf-pcard-name text-dark text-decoration-none">{{ $product->name }}</a>
         <div class="small text-muted text-truncate mb-1">{{ $product->category->title ?? '' }}</div>
-        <div class="fw-bold text-dark mb-2 mt-auto">Rs. {{ number_format((float) $product->price) }}</div>
+        <div class="fw-bold text-dark mb-2 mt-auto">Rs. {{ number_format((float) $product->price) }}@if ($product->discount_percent) <del class="small fw-normal text-muted">Rs. {{ number_format((float) $product->old_price) }}</del>@endif</div>
         <form action="{{ route('shop.front.cart.add') }}" method="POST" class="m-0">
             @csrf
             <input type="hidden" name="product" value="{{ json_encode(['id' => $product->id]) }}">

@@ -43,6 +43,7 @@
                 <div class="pc-below-price">
                     <span class="pc-below-currency">Rs.</span>
                     {{ number_format($product->price) }}
+                    @if ($product->discount_percent)<del style="font-size:.8em;font-weight:400;color:#999;">{{ number_format((float) $product->old_price) }}</del>@endif
                 </div>
             </div>
 

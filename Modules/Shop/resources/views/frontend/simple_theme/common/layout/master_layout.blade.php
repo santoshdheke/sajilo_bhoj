@@ -534,6 +534,7 @@
         .cart-dropdown { display: none !important; }
     }
     @media (min-width: 992px) { .mobile-header { display: none; } }
+    @media (min-width: 992px) and (max-width: 1199px) { .h-nav > a, .h-nav-item > a { padding: 0 7px; } }  /* small laptops: the whole menu fits */
 
     @media (max-width: 767px) {
         /* Container */
@@ -607,6 +608,8 @@
         <p><i class="fas fa-bullhorn" style="margin-right:6px;font-size:11px;"></i>{{ $settings->announcement ?: 'Free delivery across Nepal • Easy 7-day returns • 100% secure checkout' }}</p>
     </div>
 
+    @php $menuCategories = Modules\Shop\Models\Category::where('parent_id', 0)->orderBy('title')->get(); @endphp
+
     <!-- Mobile menu -->
     <div class="mobile-menu-overlay" id="mobileMenuOverlay">
         <div class="mobile-menu-drawer" id="mobileMenuDrawer">
@@ -615,14 +618,15 @@
                 <span class="m-logo">{{ $shop->name }}</span>
             </div>
             <a href="{{ route('shop.front.home') }}">Home</a>
-            @foreach (Modules\Shop\Models\Category::where('parent_id', 0)->take(8)->get() as $cat)
+            <a href="{{ route('shop.front.store') }}">Shop</a>
+            <a href="{{ route('shop.front.offers') }}">Offers</a>
+            <a href="{{ route('shop.front.blogs') }}">Blogs</a>
+            <a href="{{ route('shop.front.about') }}">About</a>
+            <a href="{{ route('shop.front.contact') }}">Contact</a>
+            @foreach ($menuCategories as $cat)
                 <a href="{{ route('shop.front.category', $cat->slug) }}">{{ $cat->title }}</a>
             @endforeach
             <a href="{{ route('shop.front.store') }}">All Products</a>
-            <a href="{{ route('shop.front.offers') }}">Offers</a>
-            <a href="{{ route('shop.front.blogs') }}">Blogs</a>
-            <a href="{{ route('shop.front.about') }}">About Us</a>
-            <a href="{{ route('shop.front.contact') }}">Contact Us</a>
             @if (auth('shop_customer')->check())
                     <a href="{{ route('shop.front.account.profile') }}">My Profile</a>
                     <a href="{{ route('shop.front.account.orders', ['order-status' => 'pending']) }}">Orders</a>
@@ -650,32 +654,23 @@
                 </div>
 
                 <nav class="h-nav">
-                    <a href="{{ route('shop.front.home') }}">Home</a>
                     <div class="h-nav-item has-drop">
                         <a href="{{ route('shop.front.store') }}">
-                            Shop <i class="fas fa-chevron-down caret"></i>
+                            Categories <i class="fas fa-chevron-down caret"></i>
                         </a>
                         <div class="drop-menu">
-                            @foreach (Modules\Shop\Models\Category::where('parent_id', 0)->take(6)->get() as $cat)
+                            @foreach ($menuCategories as $cat)
                                 <a href="{{ route('shop.front.category', $cat->slug) }}">{{ $cat->title }}</a>
                             @endforeach
                             <a href="{{ route('shop.front.store') }}">All Products</a>
                         </div>
                     </div>
-                    @foreach (Modules\Shop\Models\Category::where('parent_id', 0)->take(4)->get() as $cat)
-                        <a href="{{ route('shop.front.category', $cat->slug) }}">{{ $cat->title }}</a>
-                    @endforeach
-                    <div class="h-nav-item has-drop">
-                        <a href="{{ route('shop.front.about') }}">
-                            More <i class="fas fa-chevron-down caret"></i>
-                        </a>
-                        <div class="drop-menu">
-                            <a href="{{ route('shop.front.offers') }}">Offers</a>
-                            <a href="{{ route('shop.front.blogs') }}">Blogs</a>
-                            <a href="{{ route('shop.front.about') }}">About Us</a>
-                            <a href="{{ route('shop.front.contact') }}">Contact Us</a>
-                        </div>
-                    </div>
+                    <a href="{{ route('shop.front.home') }}">Home</a>
+                    <a href="{{ route('shop.front.store') }}">Shop</a>
+                    <a href="{{ route('shop.front.offers') }}">Offers</a>
+                    <a href="{{ route('shop.front.blogs') }}">Blogs</a>
+                    <a href="{{ route('shop.front.about') }}">About</a>
+                    <a href="{{ route('shop.front.contact') }}">Contact</a>
                 </nav>
 
                 <div class="h-actions">

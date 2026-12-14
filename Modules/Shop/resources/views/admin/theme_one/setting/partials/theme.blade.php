@@ -25,6 +25,16 @@
                                 <rect x="20" y="52" width="110" height="10" rx="3" fill="#fff"/><rect x="20" y="68" width="78" height="6" rx="3" fill="#fff" opacity=".6"/>
                                 <rect x="20" y="82" width="48" height="13" rx="2" class="tc-main"/>
                                 @foreach ([14, 89, 164, 239] as $x)<rect x="{{ $x }}" y="120" width="67" height="60" rx="3" fill="#fff"/><rect x="{{ $x }}" y="120" width="67" height="40" rx="3" fill="#e5e7eb"/><rect x="{{ $x + 6 }}" y="166" width="36" height="5" rx="2" class="tc-main"/>@endforeach
+                            @elseif ($key === 'theme_three')
+                                <rect width="320" height="26" fill="#fff"/>
+                                <rect x="14" y="9" width="46" height="8" rx="3" class="tc-main"/><rect x="92" y="7" width="126" height="12" rx="6" fill="#eef2f7"/><rect x="200" y="7" width="18" height="12" rx="6" class="tc-main"/>
+                                <rect x="10" y="28" width="300" height="13" rx="3" class="tc-main"/>
+                                <rect y="43" width="320" height="56" class="tc-main" opacity=".1"/><ellipse cx="250" cy="72" rx="62" ry="27" class="tc-main" opacity=".2"/>
+                                <rect x="18" y="54" width="92" height="8" rx="3" fill="#1f2937"/><rect x="18" y="66" width="66" height="8" rx="3" class="tc-main"/><rect x="18" y="81" width="40" height="11" rx="5" class="tc-main"/>
+                                <rect x="236" y="55" width="30" height="34" rx="2" class="tc-main"/><rect x="214" y="69" width="20" height="20" rx="2" fill="#d9a066"/>
+                                @foreach ([10, 61, 112, 163, 214, 265] as $x)<rect x="{{ $x }}" y="104" width="45" height="20" rx="3" fill="#e9edf2"/>@endforeach
+                                @foreach ([10, 72, 134, 196, 258] as $x)<rect x="{{ $x }}" y="130" width="52" height="30" rx="3" fill="#fff" stroke="#e5e7eb"/><rect x="{{ $x + 3 }}" y="133" width="13" height="5" rx="2" fill="#dc2626"/>@endforeach
+                                <rect x="10" y="165" width="300" height="15" rx="3" class="tc-dark"/><rect x="190" y="165" width="120" height="15" rx="3" fill="#fde9b8"/>
                             @else
                                 <rect width="320" height="9" class="tc-dark"/><rect y="9" width="320" height="24" fill="#fff"/>
                                 <rect x="14" y="17" width="40" height="8" rx="3" fill="#475569"/><rect x="90" y="15" width="130" height="12" rx="3" fill="#eef2f7"/><rect x="194" y="15" width="26" height="12" rx="3" class="tc-main"/>

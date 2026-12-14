@@ -7,6 +7,7 @@
     <div class="container">
         <h1 class="mb-1">
             @if(request('search')) Search: "{{ request('search') }}"
+            @elseif(request('saved')) Saved Products
             @elseif(request('category')) {{ ucwords(str_replace('-', ' ', request('category'))) }}
             @else All Products
             @endif
@@ -28,7 +29,7 @@
                     <i class="bi bi-funnel-fill me-1"></i> Filter
                 </div>
                 <div style="padding:12px;">
-                    @if(request()->hasAny(['category','brand','search']))
+                    @if(request()->hasAny(['category','brand','search','saved']))
                         <a href="{{ route('shop.front.store') }}"
                            style="font-size:12px;color:var(--primary);display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;">
                             <i class="bi bi-x-circle"></i> Clear Filters
@@ -141,7 +142,7 @@
         <strong style="font-size:15px;">Filters</strong>
         <button onclick="closeSidebar()" style="background:none;border:none;font-size:20px;cursor:pointer;">&times;</button>
     </div>
-    @if(request()->hasAny(['category','brand','search']))
+    @if(request()->hasAny(['category','brand','search','saved']))
         <a href="{{ route('shop.front.store') }}" style="font-size:12px;color:var(--primary);display:flex;align-items:center;gap:4px;margin-bottom:12px;">
             <i class="bi bi-x-circle"></i> Clear Filters
         </a>

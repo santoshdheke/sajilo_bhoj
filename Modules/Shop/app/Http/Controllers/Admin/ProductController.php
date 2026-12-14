@@ -145,6 +145,7 @@ class ProductController extends Controller
             'category_id'                => ['nullable', $category],
             'brand_id'                   => ['required', Rule::exists('shop.brands', 'id')->where('company_id', $shop)],
             'price'                      => ['nullable', 'numeric', 'min:0', 'max:100000000'],
+            'old_price'                  => ['nullable', 'numeric', 'gt:price', 'max:100000000'],
             'cost_price'                 => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'tax_rate'                   => ['nullable', 'numeric', 'min:0', 'max:100'],
             'unit'                       => ['nullable', 'string', 'max:30'],
@@ -170,6 +171,7 @@ class ProductController extends Controller
             'custom_fields.*.required'   => ['nullable', 'boolean'],
         ], [
             'product_image.required' => 'Add at least one product image.',
+            'old_price.gt'           => 'The old price must be higher than the selling price.',
             'brand_id.required'      => 'Choose a brand (use "Local" for unbranded goods).',
         ]);
 

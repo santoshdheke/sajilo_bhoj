@@ -253,7 +253,7 @@ class HomeController extends Controller
         return $order;
     }
 
-    /** Store filters: ?category=slug, ?brand=slug, ?search=words, ?sort=price_asc|price_desc|newest. */
+    /** Store filters: ?category=slug, ?brand=slug, ?search=words, ?saved=ids, ?sort=price_asc|price_desc|newest. */
     private function filtered(Builder $query, Request $request): Builder
     {
         $query->with('productImage', 'category');
@@ -265,6 +265,11 @@ class HomeController extends Controller
 
         if ($request->filled('brand')) {
             $query->whereHas('brand', fn ($q) => $q->where('slug', $request->brand));
+        }
+
+        // Hearted products; the list is kept in the shopper's browser (?saved=3,8).
+        if (is_string($request->saved) && $request->saved !== '') {
+            $query->whereIn('id', array_slice(array_map('intval', explode(',', $request->saved)), 0, 200));
         }
 
         if ($request->filled('search')) {

@@ -125,6 +125,9 @@
                         <div class="input-group"><span class="input-group-text">Rs.</span><input class="form-control" type="number" step="0.01" min="0" name="price" value="{{ old('price', $product->price) }}"></div></div>
                     <div class="col-6"><label class="form-label fw-semibold">Cost price</label>
                         <div class="input-group"><span class="input-group-text">Rs.</span><input class="form-control" type="number" step="0.01" min="0" name="cost_price" value="{{ old('cost_price', $product->cost_price) }}"></div></div>
+                    <div class="col-12"><label class="form-label fw-semibold">Old price</label>
+                        <div class="input-group"><span class="input-group-text">Rs.</span><input class="form-control" type="number" step="0.01" min="0" name="old_price" value="{{ old('old_price', $product->old_price) }}"></div>
+                        <div class="form-text">For a discount: the price before it. The store shows it crossed out with the % off.</div></div>
                     <div class="col-6"><label class="form-label fw-semibold">Tax rate</label>
                         <div class="input-group"><input class="form-control" type="number" step="0.01" min="0" max="100" name="tax_rate" value="{{ old('tax_rate', $product->tax_rate) }}"><span class="input-group-text">%</span></div></div>
                     <div class="col-6"><label class="form-label fw-semibold">Low-stock alert at</label>

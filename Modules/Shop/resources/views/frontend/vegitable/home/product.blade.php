@@ -90,7 +90,7 @@
                     @if ($product->brand || $product->category)
                         <div class="small text-muted mb-2">{{ collect([$product->brand?->name, $product->category?->title])->filter()->implode(' · ') }}</div>
                     @endif
-                    <div class="fs-2 fw-bold text-brand mb-3">Rs. {{ number_format((float) $product->price) }}</div>
+                    <div class="fs-2 fw-bold text-brand mb-3">Rs. {{ number_format((float) $product->price) }}@if ($product->discount_percent) <del class="fs-6 fw-normal text-muted ms-1">Rs. {{ number_format((float) $product->old_price) }}</del>@endif @if ($product->discount_percent)<span class="badge text-bg-danger fs-6 align-middle ms-1">-{{ $product->discount_percent }}%</span>@endif</div>
 
                     @if ($tiers->isNotEmpty())
                         <div class="mb-3">

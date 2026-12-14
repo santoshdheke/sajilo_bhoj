@@ -21,7 +21,7 @@ class Product extends Model
 
     protected $fillable = [
         'company_id', 'name', 'slug', 'sku', 'barcode', 'description', 'long_description',
-        'price', 'cost_price', 'tax_rate', 'category_id', 'brand_id',
+        'price', 'old_price', 'cost_price', 'tax_rate', 'category_id', 'brand_id',
         'expiry_date', 'minimum_stock', 'unit', 'custom_fields',
     ];
 
@@ -29,6 +29,7 @@ class Product extends Model
         'expiry_date'   => 'date',
         'custom_fields' => 'array',
         'price'       => 'decimal:2',
+        'old_price'   => 'decimal:2',
         'cost_price'  => 'decimal:2',
         'tax_rate'    => 'decimal:2',
     ];
@@ -64,6 +65,12 @@ class Product extends Model
     public function getIsLowStockAttribute(): bool { return $this->stock_in > 0 && $this->current_stock <= $this->minimum_stock; }
     public function getIsExpiredAttribute(): bool { return $this->expiry_date && $this->expiry_date->toDateString() <= LocalTime::today(); }
     public function getIsExpiringSoonAttribute(): bool { return $this->expiry_date && ! $this->is_expired && $this->expiry_date->toDateString() <= LocalTime::now()->addDays(30)->toDateString(); }
+
+    /** "20" for -20% off the old price; null when the product is not discounted. */
+    public function getDiscountPercentAttribute(): ?int
+    {
+        return $this->price > 0 && $this->old_price > $this->price ? max(1, (int) floor(($this->old_price - $this->price) / $this->old_price * 100)) : null;
+    }
 
     /** Price of one piece when buying $quantity: the matching quantity tier ("10–50 pcs: Rs. 1,000"), else the normal price. */
     public function priceFor(int $quantity): float

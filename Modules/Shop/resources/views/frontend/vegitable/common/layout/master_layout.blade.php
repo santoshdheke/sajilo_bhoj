@@ -133,6 +133,8 @@
 @endphp
 <form id="veg-logout-form" action="{{ route('shop.front.logout') }}" method="POST" class="d-none">@csrf</form>
 
+{{-- Header and footer are sections, so a theme built on this one can replace them. --}}
+@section('site_header')
 {{-- ════ TOP BAR ════ --}}
 <div class="bg-dark-brand text-white-50 small py-2">
     <div class="container">
@@ -294,6 +296,7 @@
 </nav>
 
 </header>
+@show
 
 {{-- ════ MOBILE MENU ════ --}}
 <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
@@ -330,6 +333,7 @@
     @yield('contant')
 </main>
 
+@section('site_footer')
 {{-- ════ FOOTER ════ --}}
 @php
     $nameWords = preg_split('/\s+/', trim($shop->name));
@@ -420,6 +424,7 @@
         </div>
     </div>
 </footer>
+@show
 @isset($socialLinks['whatsapp'])
     <a href="{{ $socialLinks['whatsapp']['url'] }}" target="_blank" rel="noopener" title="Chat on WhatsApp"
        class="position-fixed bottom-0 end-0 m-4 btn btn-success rounded-circle shadow d-inline-flex align-items-center justify-content-center fs-4" style="width:54px;height:54px;z-index:1030;"><i class="bi bi-whatsapp"></i></a>
