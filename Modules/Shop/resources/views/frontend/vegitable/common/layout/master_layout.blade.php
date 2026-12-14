@@ -13,9 +13,9 @@
     {{-- Page styles of the store pages (product, store, checkout...) --}}
     <link href="{{ asset('shop/frontend/vegitable/css/eh-style.css') }}?v={{ filemtime(public_path('shop/frontend/vegitable/css/eh-style.css')) }}" rel="stylesheet">
     @php
-        // Brand colours from Settings (hex without #): primary + tints, secondary as the dark colour.
-        $clrHex  = $brand['primary'] ?: 'f97316';
-        $clrDark = $brand['secondary'] ?: '1a1a2e';
+        // Brand colours from Settings (hex without #): one theme colour; tints, dark shade and text follow from it.
+        $clrHex  = $brand['primary'];
+        $clrDark = $brand['secondary'];
         [$r, $g, $b] = [hexdec(substr($clrHex, 0, 2)), hexdec(substr($clrHex, 2, 2)), hexdec(substr($clrHex, 4, 2))];
         $mix = fn ($p) => sprintf('%02x%02x%02x', (int) round($r + (255 - $r) * $p), (int) round($g + (255 - $g) * $p), (int) round($b + (255 - $b) * $p));
         $primaryDark   = sprintf('%02x%02x%02x', max(0, $r - 30), max(0, $g - 20), max(0, $b - 10));
@@ -35,6 +35,9 @@
         .bg-brand-soft { background: var(--primary-light) !important; }
         .bg-dark-brand { background: var(--dark) !important; }
         .text-brand { color: var(--primary) !important; }
+        /* On the dark shade the theme colour itself can be too dark to read: use a lighter tint. */
+        .bg-dark-brand, .sf-hero { --accent-on-dark: color-mix(in srgb, var(--primary) 60%, white); }
+        .bg-dark-brand .text-brand, .sf-hero .text-brand { color: var(--accent-on-dark) !important; }
         .border-brand { border-color: var(--primary) !important; }
         .btn-brand { background: var(--primary); border-color: var(--primary); color: var(--primary-text); font-weight: 600; }
         .btn-brand:hover, .btn-brand:focus { background: var(--primary-dark); border-color: var(--primary-dark); color: var(--primary-text); }
@@ -69,10 +72,7 @@
         .sf-search .form-select { max-width: 170px; }
         .sf-search .form-control:focus, .sf-search .form-select:focus { box-shadow: none; border-color: var(--primary); }
 
-        /* Category bar */
-        .sf-catnav .nav-link { color: rgba(255, 255, 255, .8); font-size: .82rem; font-weight: 500; white-space: nowrap; border-radius: .5rem; }
-        .sf-catnav .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .08); }
-        .sf-catnav .nav-link.active { background: var(--primary); color: var(--primary-text); }
+        /* Category bar (styled below) */
         .sf-scroll-x { overflow-x: auto; scrollbar-width: none; }
         .sf-scroll-x::-webkit-scrollbar { display: none; }
 
@@ -81,14 +81,14 @@
         .sf-footer .text-white-75 { color: rgba(255, 255, 255, .75); }
         .sf-footer-links li { margin-bottom: .3rem; }
         .sf-footer-links a, .sf-footer-links span { color: rgba(255, 255, 255, .85); text-decoration: none; }
-        .sf-footer-links a:hover { color: var(--primary); }
+        .sf-footer-links a:hover { color: var(--accent-on-dark); }
         .sf-social-link { color: #fff; text-decoration: none; transition: color .15s, transform .15s; }
-        .sf-social-link:hover { color: var(--primary); transform: translateY(-2px); }
+        .sf-social-link:hover { color: var(--accent-on-dark); transform: translateY(-2px); }
         .sf-footer-wave { width: 52%; height: 150px; pointer-events: none; }
 
 
 .sf-catnav .nav-link {
-    color: rgba(255, 255, 255, .85);
+    color: color-mix(in srgb, var(--primary-text) 92%, transparent);
     font-weight: 500;
     font-size: 14px;
     white-space: nowrap;
@@ -98,8 +98,8 @@
 
 .sf-catnav .nav-link:hover,
 .sf-catnav .nav-link.active {
-    color: #fff;
-    background: rgba(255, 255, 255, .15);
+    color: var(--primary-text);
+    background: color-mix(in srgb, var(--primary-text) 18%, transparent);
 }
 
 .sf-catnav .dropdown-menu {
@@ -117,8 +117,8 @@
 }
 
 .sf-catnav .dropdown-item:hover {
-    background: #f0f5f1;
-    color: #0f4d2f;
+    background: var(--primary-light);
+    color: var(--primary);
 }
 
     </style>
@@ -205,7 +205,7 @@
 
     {{-- ════ CATEGORY BAR ════ --}}
     
-<nav class="bg-dark-brand sf-catnav">
+<nav class="bg-brand sf-catnav">
     <div class="container">
         <ul class="nav flex-nowrap sf-scroll-x gap-1 py-2">
 

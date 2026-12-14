@@ -7,7 +7,7 @@
                 <div class="card-body">
                     <div>
                         <h4 class="card-title"
-                            style="width: fit-content;border-bottom: 4px solid #{{ $brand['primary'] }};padding:5px 10px;">
+                            style="width: fit-content;border-bottom: 4px solid var(--primary);padding:5px 10px;">
                             {{ $category->title }}</h4>
                     </div>
                     <div class="row">

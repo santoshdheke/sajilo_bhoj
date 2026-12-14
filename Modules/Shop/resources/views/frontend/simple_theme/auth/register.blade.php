@@ -13,7 +13,7 @@
     /* ── left brand panel ── */
     .auth-brand {
         flex: 0 0 42%;
-        background: #{{ $brand['primary'] }};
+        background: var(--primary);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -29,7 +29,7 @@
         position: absolute;
         width: 340px; height: 340px;
         border-radius: 50%;
-        border: 60px solid rgba({{ hexdec(substr($brand['text'],0,2)) }},{{ hexdec(substr($brand['text'],2,2)) }},{{ hexdec(substr($brand['text'],4,2)) }},0.06);
+        border: 60px solid color-mix(in srgb, var(--primary-text) 6%, transparent);
         top: -80px; right: -80px;
     }
     .auth-brand::after {
@@ -37,55 +37,55 @@
         position: absolute;
         width: 220px; height: 220px;
         border-radius: 50%;
-        border: 50px solid rgba({{ hexdec(substr($brand['text'],0,2)) }},{{ hexdec(substr($brand['text'],2,2)) }},{{ hexdec(substr($brand['text'],4,2)) }},0.06);
+        border: 50px solid color-mix(in srgb, var(--primary-text) 6%, transparent);
         bottom: -50px; left: -50px;
     }
 
     .auth-brand-inner { position: relative; z-index: 1; text-align: center; }
 
     .auth-brand-logo {
-        font-family: 'Playfair Display', Georgia, serif;
-        font-size: 34px; font-weight: 700; font-style: italic;
-        color: #{{ $brand['text'] }};
+        font-family: var(--font);
+        font-size: 34px; font-weight: 700;
+        color: var(--primary-text);
         text-transform: uppercase; letter-spacing: 3px;
         text-decoration: none; display: block; margin-bottom: 20px;
     }
-    .auth-brand-logo:hover { color: #{{ $brand['text'] }}; opacity: 0.9; }
+    .auth-brand-logo:hover { color: var(--primary-text); opacity: 0.9; }
 
     .auth-brand-divider {
         width: 40px; height: 2px;
-        background: rgba({{ hexdec(substr($brand['text'],0,2)) }},{{ hexdec(substr($brand['text'],2,2)) }},{{ hexdec(substr($brand['text'],4,2)) }},0.4);
+        background: color-mix(in srgb, var(--primary-text) 40%, transparent);
         margin: 0 auto 20px;
     }
 
     .auth-brand-tagline {
         font-size: 13.5px;
-        color: rgba({{ hexdec(substr($brand['text'],0,2)) }},{{ hexdec(substr($brand['text'],2,2)) }},{{ hexdec(substr($brand['text'],4,2)) }},0.7);
+        color: color-mix(in srgb, var(--primary-text) 70%, transparent);
         line-height: 1.75; max-width: 260px; margin: 0 auto 36px;
     }
 
     .auth-brand-perks { list-style: none; padding: 0; margin: 0 0 40px; text-align: left; display: inline-block; }
     .auth-brand-perks li {
         font-size: 13px;
-        color: rgba({{ hexdec(substr($brand['text'],0,2)) }},{{ hexdec(substr($brand['text'],2,2)) }},{{ hexdec(substr($brand['text'],4,2)) }},0.8);
+        color: color-mix(in srgb, var(--primary-text) 80%, transparent);
         margin-bottom: 12px;
         display: flex; align-items: center; gap: 10px;
     }
     .auth-brand-perks li i {
         width: 20px; font-size: 13px;
-        color: rgba({{ hexdec(substr($brand['text'],0,2)) }},{{ hexdec(substr($brand['text'],2,2)) }},{{ hexdec(substr($brand['text'],4,2)) }},0.6);
+        color: color-mix(in srgb, var(--primary-text) 60%, transparent);
     }
 
     .auth-brand-link {
         font-size: 12.5px;
-        color: rgba({{ hexdec(substr($brand['text'],0,2)) }},{{ hexdec(substr($brand['text'],2,2)) }},{{ hexdec(substr($brand['text'],4,2)) }},0.65);
+        color: color-mix(in srgb, var(--primary-text) 65%, transparent);
     }
     .auth-brand-link a {
-        color: #{{ $brand['text'] }};
-        font-weight: 600; border-bottom: 1px solid rgba({{ hexdec(substr($brand['text'],0,2)) }},{{ hexdec(substr($brand['text'],2,2)) }},{{ hexdec(substr($brand['text'],4,2)) }},0.4);
+        color: var(--primary-text);
+        font-weight: 600; border-bottom: 1px solid color-mix(in srgb, var(--primary-text) 40%, transparent);
         padding-bottom: 1px; transition: border-color 0.2s;
     }
-    .auth-brand-link a:hover { border-color: #{{ $brand['text'] }}; color: #{{ $brand['text'] }}; }
+    .auth-brand-link a:hover { border-color: var(--primary-text); color: var(--primary-text); }
 
     /* ── right form panel ── */
     .auth-form-panel {
@@ -103,8 +103,8 @@
     }
 
     .auth-form-heading {
-        font-family: 'Playfair Display', Georgia, serif;
-        font-size: 28px; font-weight: 700; font-style: italic;
+        font-family: var(--font);
+        font-size: 28px; font-weight: 700;
         color: #1a1a1a; margin-bottom: 6px;
     }
 
@@ -134,7 +134,7 @@
         border: 1.5px solid #e8e8e8;
         border-radius: 4px;
         font-size: 13.5px;
-        font-family: 'Poppins', sans-serif;
+        font-family: var(--font);
         color: #333;
         background: #faf9f7;
         outline: none;
@@ -144,14 +144,14 @@
     .auth-field input::placeholder { color: #bbb; }
 
     .auth-field input:focus {
-        border-color: #{{ $brand['primary'] }};
+        border-color: var(--primary);
         background: #fff;
     }
     .auth-field input:focus + .auth-field-label,
     .auth-field input:not(:placeholder-shown) + .auth-field-label {
         opacity: 1;
     }
-    .auth-field input:focus ~ .auth-field-icon { color: #{{ $brand['primary'] }}; }
+    .auth-field input:focus ~ .auth-field-icon { color: var(--primary); }
 
     /* two-column row */
     .auth-row {
@@ -170,7 +170,7 @@
         font-size: 13px; padding: 0;
         transition: color 0.2s;
     }
-    .auth-field .pw-toggle:hover { color: #{{ $brand['primary'] }}; }
+    .auth-field .pw-toggle:hover { color: var(--primary); }
     .auth-field.has-toggle input { padding-right: 40px; }
 
     /* Error messages */
@@ -194,11 +194,11 @@
     .auth-btn {
         width: 100%;
         padding: 14px;
-        background: #{{ $brand['primary'] }};
-        color: #{{ $brand['text'] }};
+        background: var(--primary);
+        color: var(--primary-text);
         border: none; border-radius: 4px;
         font-size: 13px; font-weight: 700;
-        font-family: 'Poppins', sans-serif;
+        font-family: var(--font);
         letter-spacing: 1.5px; text-transform: uppercase;
         cursor: pointer; transition: opacity 0.2s, transform 0.15s;
         margin-top: 8px;
@@ -213,7 +213,7 @@
         font-size: 13px; color: #aaa;
     }
     .auth-footer-link a {
-        color: #{{ $brand['primary'] }};
+        color: var(--primary);
         font-weight: 600;
         transition: opacity 0.2s;
     }

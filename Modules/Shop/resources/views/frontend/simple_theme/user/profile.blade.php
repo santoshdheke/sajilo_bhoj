@@ -23,7 +23,7 @@
 
                 {{-- Avatar + name row --}}
                 <div style="display:flex;align-items:center;gap:20px;padding:6px 0 24px;border-bottom:1px solid #f3f4f6;margin-bottom:24px;flex-wrap:wrap;">
-                    <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#{{ $brand['primary'] }},#{{ $brand['secondary'] }});color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,.12);">
+                    <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--dark));color:#fff;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,.12);">
                         {{ strtoupper(substr($user?->name ?? 'U', 0, 1)) }}
                     </div>
                     <div>
@@ -89,7 +89,7 @@
                 {{-- Quick links --}}
                 <div style="margin-top:28px;padding-top:20px;border-top:1px solid #f3f4f6;display:flex;gap:12px;flex-wrap:wrap;">
                     <a href="{{ route('shop.front.account.orders', ['order-status' => 'pending']) }}"
-                       style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:#{{ $brand['primary'] }};color:#{{ $brand['text'] }};border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;">
+                       style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:var(--primary);color:var(--primary-text);border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;">
                         <i class="fas fa-shopping-bag"></i> My Orders
                     </a>
                     <a href="{{ route('shop.front.store') }}"

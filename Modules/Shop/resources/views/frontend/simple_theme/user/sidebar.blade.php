@@ -28,13 +28,13 @@
 /* User header */
 .acc-user-head {
     padding: 28px 20px 20px;
-    background: linear-gradient(135deg, #{{ $brand['primary'] }}18 0%, #{{ $brand['secondary'] }}10 100%);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 9%, transparent) 0%, color-mix(in srgb, var(--dark) 6%, transparent) 100%);
     border-bottom: 1px solid #e8eaed;
     text-align: center;
 }
 .acc-avatar {
     width: 72px; height: 72px; border-radius: 50%;
-    background: linear-gradient(135deg, #{{ $brand['primary'] }}, #{{ $brand['secondary'] }});
+    background: linear-gradient(135deg, var(--primary), var(--dark));
     color: #fff; font-size: 26px; font-weight: 800;
     display: flex; align-items: center; justify-content: center;
     margin: 0 auto 12px;
@@ -66,10 +66,10 @@
     border-left-color: #e8eaed;
 }
 .acc-nav-item.active {
-    background: #{{ $brand['primary'] }}12;
-    color: #{{ $brand['primary'] }};
+    background: color-mix(in srgb, var(--primary) 7%, transparent);
+    color: var(--primary);
     font-weight: 700;
-    border-left-color: #{{ $brand['primary'] }};
+    border-left-color: var(--primary);
     text-decoration: none;
 }
 .acc-nav-item .nav-icon {
@@ -80,8 +80,8 @@
     transition: background .12s, color .12s;
 }
 .acc-nav-item.active .nav-icon {
-    background: #{{ $brand['primary'] }}20;
-    color: #{{ $brand['primary'] }};
+    background: color-mix(in srgb, var(--primary) 13%, transparent);
+    color: var(--primary);
 }
 .acc-nav-item:hover .nav-icon { background: #ebebeb; color: #374151; }
 .acc-nav-divider { height: 1px; background: #f3f4f6; margin: 4px 0; }
@@ -126,7 +126,7 @@
     width: 34px; height: 34px; border-radius: 9px;
     display: flex; align-items: center; justify-content: center;
     font-size: 14px; flex-shrink: 0;
-    background: #{{ $brand['primary'] }}18; color: #{{ $brand['primary'] }};
+    background: color-mix(in srgb, var(--primary) 9%, transparent); color: var(--primary);
 }
 .acc-content-body { padding: 24px; }
 
@@ -180,8 +180,8 @@
 .pf-row:last-child { border-bottom: none; }
 .pf-icon {
     width: 36px; height: 36px; border-radius: 9px;
-    background: #{{ $brand['primary'] }}15;
-    color: #{{ $brand['primary'] }};
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+    color: var(--primary);
     display: flex; align-items: center; justify-content: center;
     font-size: 14px; flex-shrink: 0;
 }
@@ -246,7 +246,7 @@
 
     {{-- Mobile toggle --}}
     <button class="acc-mobile-toggle" id="accNavToggle">
-        <i class="fas fa-bars" style="color:#{{ $brand['primary'] }};"></i>
+        <i class="fas fa-bars" style="color:var(--primary);"></i>
         Account Menu
         <i class="fas fa-chevron-down" style="font-size:11px;color:#9ca3af;margin-left:auto;"></i>
     </button>

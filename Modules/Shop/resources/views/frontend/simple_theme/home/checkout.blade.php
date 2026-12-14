@@ -10,7 +10,7 @@
         margin-bottom: 28px;
         display: flex; align-items: center; gap: 6px;
     }
-    .ck-breadcrumb a { color: #{{ $brand['primary'] }}; }
+    .ck-breadcrumb a { color: var(--primary); }
     .ck-breadcrumb a:hover { text-decoration: underline; }
     .ck-breadcrumb i { font-size: 9px; color: #ccc; }
 
@@ -34,10 +34,10 @@
         font-size: 13px; font-weight: 700; color: #111;
         text-transform: uppercase; letter-spacing: .07em;
         margin-bottom: 16px; padding-bottom: 12px;
-        border-bottom: 2px solid #{{ $brand['primary'] }};
+        border-bottom: 2px solid var(--primary);
         display: flex; align-items: center; gap: 8px;
     }
-    .ck-section-title i { color: #{{ $brand['primary'] }}; }
+    .ck-section-title i { color: var(--primary); }
 
     /* ── Cart item card ── */
     .ck-item {
@@ -98,7 +98,7 @@
         outline: none; transition: border-color .15s, background .15s;
         font-family: inherit;
     }
-    .ck-input:focus { border-color: #{{ $brand['primary'] }}; background: #fff; }
+    .ck-input:focus { border-color: var(--primary); background: #fff; }
     .ck-input::placeholder { color: #c1c7d0; }
     textarea.ck-input { resize: vertical; min-height: 80px; }
 
@@ -110,7 +110,7 @@
         border: 1px solid #e8eaed;
         margin-bottom: 12px;
     }
-    .ck-prefilled i { color: #{{ $brand['primary'] }}; margin-top: 2px; flex-shrink: 0; }
+    .ck-prefilled i { color: var(--primary); margin-top: 2px; flex-shrink: 0; }
     .ck-prefilled-label { font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: .05em; }
     .ck-prefilled-value { font-size: 13.5px; font-weight: 600; color: #111; }
 
@@ -126,13 +126,13 @@
         padding: 14px 0 4px;
         font-size: 16px; font-weight: 800; color: #111;
     }
-    .ck-summary-total .amt { color: #{{ $brand['primary'] }}; font-size: 20px; }
+    .ck-summary-total .amt { color: var(--primary); font-size: 20px; }
 
     /* ── Place Order button ── */
     .ck-place-order {
         display: block; width: 100%; padding: 15px;
-        background: #{{ $brand['primary'] }};
-        color: #{{ $brand['text'] }};
+        background: var(--primary);
+        color: var(--primary-text);
         border: none; border-radius: 8px;
         font-size: 14px; font-weight: 700;
         letter-spacing: .5px; text-align: center;
@@ -162,7 +162,7 @@
         padding: 14px 16px; border: 1.5px solid #e8eaed; border-radius: 8px;
         margin-bottom: 10px; cursor: pointer; transition: border-color .15s, background .15s;
     }
-    .ck-pay-option:hover { border-color: #{{ $brand['primary'] }}; }
+    .ck-pay-option:hover { border-color: var(--primary); }
     .ck-pay-option input[type=radio] { margin-top: 3px; flex-shrink: 0; }
     .ck-pay-option-title { font-size: 13.5px; font-weight: 700; color: #111; }
     .ck-pay-option-desc { font-size: 12px; color: #9ca3af; margin-top: 2px; }
@@ -253,7 +253,7 @@
                             <i class="fas fa-shopping-cart"></i>
                             <p>Your cart is empty.</p>
                             <a href="{{ route('shop.front.store') }}"
-                               style="display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:#{{ $brand['primary'] }};color:#{{ $brand['text'] }};border-radius:8px;font-size:13px;font-weight:700;">
+                               style="display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:var(--primary);color:var(--primary-text);border-radius:8px;font-size:13px;font-weight:700;">
                                 <i class="fas fa-store"></i> Browse Products
                             </a>
                         </div>

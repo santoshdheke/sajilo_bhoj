@@ -21,7 +21,7 @@
     <div>
 
         {{-- Welcome banner --}}
-        <div style="background:linear-gradient(135deg,#{{ $brand['primary'] }},#{{ $brand['secondary'] }});border-radius:14px;padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;gap:20px;color:#fff;">
+        <div style="background:linear-gradient(135deg,var(--primary),var(--dark));border-radius:14px;padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;gap:20px;color:#fff;">
             <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">
                 <i class="fas fa-home"></i>
             </div>
@@ -59,7 +59,7 @@
                     Recent Orders
                 </h2>
                 <a href="{{ route('shop.front.account.orders', ['order-status' => 'pending']) }}"
-                   style="font-size:13px;font-weight:600;color:#{{ $brand['primary'] }};">
+                   style="font-size:13px;font-weight:600;color:var(--primary);">
                     View all <i class="fas fa-arrow-right" style="font-size:10px;"></i>
                 </a>
             </div>
@@ -114,7 +114,7 @@
                         <h4>No orders yet</h4>
                         <p>Start shopping to see your orders here.</p>
                         <a href="{{ route('shop.front.store') }}"
-                           style="display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:#{{ $brand['primary'] }};color:#{{ $brand['text'] }};border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;">
+                           style="display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:var(--primary);color:var(--primary-text);border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;">
                             <i class="fas fa-store"></i> Browse Products
                         </a>
                     </div>

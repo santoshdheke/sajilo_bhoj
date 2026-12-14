@@ -4,7 +4,7 @@
     .ip-hero { background: #faf9f7; border-bottom: 1px solid #ebebeb; padding: 28px 0 22px; }
     .ip-crumb { font-size: 12px; color: #888; margin-bottom: 6px; }
     .ip-crumb a { color: var(--primary); }
-    .ip-title { font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 700; font-style: italic; color: #1a1a1a; margin: 0; overflow-wrap: anywhere; }
+    .ip-title { font-family: var(--font); font-size: 28px; font-weight: 700; color: #1a1a1a; margin: 0; overflow-wrap: anywhere; }
     .ip-body { padding-top: 40px; padding-bottom: 64px; }
     .ip-card { display: block; height: 100%; background: #fff; border: 1px solid #ebebeb; border-radius: 8px; overflow: hidden; color: #222; transition: box-shadow .2s; }
     a.ip-card:hover { color: #222; box-shadow: 0 10px 28px rgba(0, 0, 0, .09); }
@@ -21,7 +21,7 @@
     .ip-empty .btn-primary-own { margin-top: 20px; }
     .ip-body .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary15); }
     .ip-body .page-link { color: var(--primary); }
-    .ip-body .page-item.active .page-link { background: var(--primary); border-color: var(--primary); color: var(--clr-text); }
+    .ip-body .page-item.active .page-link { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
 </style>
 @endpush
 <div class="ip-hero">

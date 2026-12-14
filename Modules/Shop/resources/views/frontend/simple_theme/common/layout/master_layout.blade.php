@@ -8,34 +8,22 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.3.3/owl.carousel.css" rel="stylesheet" />
-    @php
-        $siteFontParam = $brand['font'];                          // e.g. "Open+Sans"
-        $siteFontCss   = str_replace('+', ' ', $siteFontParam); // e.g. "Open Sans"
-    @endphp
-    <link href="https://fonts.googleapis.com/css2?family={{ $siteFontParam }}:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family={{ $brand['font'] }}:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', $shop->name)</title>
     @include('shop::partials.favicon', ['color' => $brand['primary'], 'logoUrl' => $shopLogoUrl])
     @stack('meta')
 </head>
 
-<?php
-    $clrPrimary   = $brand['primary'];
-    $clrSecondary = $brand['secondary'];
-    $clrText      = $brand['text'];
-    $sameColor    = ($clrPrimary === $clrSecondary);
-    $tr = hexdec(substr($clrText,0,2));
-    $tg = hexdec(substr($clrText,2,2));
-    $tb = hexdec(substr($clrText,4,2));
-?>
-
 <style>
+    /* One theme colour (Settings → Theme); everything on the page uses these variables. */
     :root {
-        --primary:   #{{ $clrPrimary }};
-        --secondary: #{{ $clrSecondary }};
-        --clr-text:  #{{ $clrText }};
-        --primary15: #{{ $clrPrimary }}26;
-        --primary30: #{{ $clrPrimary }}4D;
+        --primary:      #{{ $brand['primary'] }};
+        --primary-text: #{{ $brand['text'] }};
+        --dark:         #{{ $brand['secondary'] }};
+        --font: '{{ $brand['font_css'] }}', 'Helvetica Neue', Helvetica, Arial, sans-serif; /* all text (Settings → Theme → Font) */
+        --primary15: color-mix(in srgb, var(--primary) 15%, transparent);
+        --primary30: color-mix(in srgb, var(--primary) 30%, transparent);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,7 +31,7 @@
 
     body {
         margin: 0; padding: 0;
-        font-family: '{{ $siteFontCss }}', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        font-family: var(--font);
         font-size: 14px;
         background-color: #ffffff;
         color: #222222;
@@ -55,8 +43,8 @@
 
     /* ══ ANNOUNCEMENT BAR ══ */
     .announcement-bar {
-        background: #{{ $clrPrimary }};
-        color: #{{ $clrText }};
+        background: var(--primary);
+        color: var(--primary-text);
         text-align: center;
         padding: 9px 16px;
         font-size: 11.5px;
@@ -64,7 +52,7 @@
         letter-spacing: 0.6px;
     }
     .announcement-bar p { margin: 0; }
-    .announcement-bar a { color: #{{ $clrText }}; text-decoration: underline; }
+    .announcement-bar a { color: var(--primary-text); text-decoration: underline; }
 
     /* ══ HEADER ══ */
     .site-header {
@@ -86,14 +74,13 @@
 
     .h-logo { flex-shrink: 0; margin-right: 40px; }
     .h-logo a {
-        font-family: 'Playfair Display', Georgia, serif;
+        font-family: var(--font);
         font-size: 22px; font-weight: 700;
-        color: #{{ $clrPrimary }};
+        color: var(--primary);
         text-transform: uppercase;
         letter-spacing: 2px; line-height: 1;
-        font-style: italic;
     }
-    .h-logo a:hover { opacity: 0.8; color: #{{ $clrPrimary }}; }
+    .h-logo a:hover { opacity: 0.8; color: var(--primary); }
 
     .h-nav { display: flex; align-items: center; gap: 0; flex: 1; }
     .h-nav > a {
@@ -105,7 +92,7 @@
         border-bottom: 2px solid transparent;
         transition: color 0.2s, border-bottom-color 0.2s;
     }
-    .h-nav > a:hover { color: #{{ $clrPrimary }}; border-bottom-color: #{{ $clrPrimary }}; }
+    .h-nav > a:hover { color: var(--primary); border-bottom-color: var(--primary); }
     .h-nav > a .caret { font-size: 9px; opacity: 0.55; margin-top: 1px; }
 
     /* Dropdown wrapper — div, not <a>, so hover area includes the menu */
@@ -122,7 +109,7 @@
         border-bottom: 2px solid transparent;
         transition: color 0.2s, border-bottom-color 0.2s;
     }
-    .h-nav-item > a:hover { color: #{{ $clrPrimary }}; border-bottom-color: #{{ $clrPrimary }}; }
+    .h-nav-item > a:hover { color: var(--primary); border-bottom-color: var(--primary); }
 
     .h-nav > .has-drop { position: relative; }
     .h-nav .drop-menu {
@@ -132,7 +119,7 @@
         border-radius: 0 0 6px 6px;
         overflow: hidden;
         box-shadow: 0 10px 30px rgba(0,0,0,0.12);
-        border-top: 2px solid #{{ $clrPrimary }};
+        border-top: 2px solid var(--primary);
         z-index: 100;
     }
     .h-nav .drop-menu a {
@@ -143,7 +130,7 @@
         transition: background 0.15s, color 0.15s;
         height: auto;
     }
-    .h-nav .drop-menu a:hover { background: #faf9f7; color: #{{ $clrPrimary }}; border-bottom-color: #f5f5f5; }
+    .h-nav .drop-menu a:hover { background: #faf9f7; color: var(--primary); border-bottom-color: #f5f5f5; }
 
     .h-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; margin-left: 16px; }
 
@@ -154,11 +141,11 @@
         height: 36px; width: 185px;
         transition: width 0.3s, border-color 0.2s;
     }
-    .h-search form:focus-within { width: 225px; border-color: #{{ $clrPrimary }}; }
+    .h-search form:focus-within { width: 225px; border-color: var(--primary); }
     .h-search input {
         background: transparent; border: none; outline: none;
         color: #333; font-size: 12px;
-        font-family: '{{ $siteFontCss }}', sans-serif;
+        font-family: var(--font);
         padding: 0 14px; flex: 1; width: 0;
     }
     .h-search input::placeholder { color: #bbb; }
@@ -167,7 +154,7 @@
         color: #999; padding: 0 12px; cursor: pointer;
         font-size: 13px; height: 36px; display: flex; align-items: center;
     }
-    .h-search button:hover { color: #{{ $clrPrimary }}; }
+    .h-search button:hover { color: var(--primary); }
 
     .h-icon-btn {
         width: 40px; height: 40px;
@@ -176,10 +163,10 @@
         transition: color 0.2s, background 0.2s;
         position: relative; cursor: pointer;
     }
-    .h-icon-btn:hover { color: #{{ $clrPrimary }}; background: #f5f3f0; }
+    .h-icon-btn:hover { color: var(--primary); background: #f5f3f0; }
     .h-icon-btn .badge-dot {
         position: absolute; top: 4px; right: 4px;
-        background: #{{ $clrPrimary }}; color: #{{ $clrText }};
+        background: var(--primary); color: var(--primary-text);
         font-size: 9px; font-weight: 700;
         min-width: 16px; height: 16px; border-radius: 50px;
         display: flex; align-items: center; justify-content: center;
@@ -189,11 +176,11 @@
     .h-btn-login {
         padding: 7px 18px; border-radius: 50px;
         font-size: 12px; font-weight: 600;
-        color: #{{ $clrPrimary }};
-        border: 1.5px solid #{{ $clrPrimary }};
+        color: var(--primary);
+        border: 1.5px solid var(--primary);
         background: transparent; transition: all 0.2s; white-space: nowrap;
     }
-    .h-btn-login:hover { background: #{{ $clrPrimary }}; color: #{{ $clrText }}; }
+    .h-btn-login:hover { background: var(--primary); color: var(--primary-text); }
 
     .cart-wrapper { position: relative; }
     .cart-dropdown {
@@ -218,11 +205,11 @@
     .cart-total { display: flex; justify-content: space-between; padding: 10px 0 6px; font-size: 13px; font-weight: 700; color: #222; }
     .btn-checkout {
         display: block; text-align: center; padding: 11px;
-        background: #{{ $clrPrimary }}; color: #{{ $clrText }};
+        background: var(--primary); color: var(--primary-text);
         border-radius: 4px; font-size: 13px; font-weight: 600;
         transition: opacity 0.2s; letter-spacing: 0.5px;
     }
-    .btn-checkout:hover { opacity: 0.85; color: #{{ $clrText }}; }
+    .btn-checkout:hover { opacity: 0.85; color: var(--primary-text); }
 
     .mobile-search-bar {
         background: #f9f8f6; border-top: 1px solid #ebebeb;
@@ -258,11 +245,10 @@
         font-size: 20px; cursor: pointer; float: right; margin-bottom: 24px;
     }
     .mobile-menu-drawer .m-logo {
-        font-family: 'Playfair Display', serif;
+        font-family: var(--font);
         font-size: 20px; font-weight: 700;
-        color: #{{ $clrPrimary }};
-        text-transform: uppercase; letter-spacing: 2px;
-        font-style: italic; display: block; margin-bottom: 24px;
+        color: var(--primary);
+        text-transform: uppercase; letter-spacing: 2px; display: block; margin-bottom: 24px;
     }
     .mobile-menu-drawer a {
         display: block; color: #444;
@@ -270,7 +256,7 @@
         border-bottom: 1px solid #f0f0f0;
         text-transform: uppercase; letter-spacing: 0.5px;
     }
-    .mobile-menu-drawer a:hover { color: #{{ $clrPrimary }}; }
+    .mobile-menu-drawer a:hover { color: var(--primary); }
 
     /* ══ PRODUCT CARD ══ */
     .pc-wrap { padding: 6px; }
@@ -305,13 +291,13 @@
     /* Badge — top left */
     .pc-badge {
         position: absolute; top: 10px; left: 10px;
-        background: #{{ $clrPrimary }}; color: #{{ $clrText }};
+        background: var(--primary); color: var(--primary-text);
         font-size: 9px; font-weight: 700; padding: 4px 9px;
         letter-spacing: 1px; text-transform: uppercase;
         z-index: 4; border-radius: 20px;
     }
     .pc-badge.badge-sale { background: #ef4444; color: #fff; }
-    .pc-badge.badge-new  { background: #{{ $clrPrimary }}; color: #{{ $clrText }}; }
+    .pc-badge.badge-new  { background: var(--primary); color: var(--primary-text); }
 
     /* Wishlist — top right, appears on hover */
     .pc-wish-btn {
@@ -347,10 +333,10 @@
         border: none; border-radius: 6px;
         font-size: 12px; font-weight: 700;
         letter-spacing: .3px;
-        cursor: pointer; font-family: '{{ $siteFontCss }}', sans-serif;
+        cursor: pointer; font-family: var(--font);
         transition: background 0.15s, color 0.15s;
     }
-    .pc-pill-btn:hover { background: #{{ $clrPrimary }}; color: #{{ $clrText }}; }
+    .pc-pill-btn:hover { background: var(--primary); color: var(--primary-text); }
 
     /* ── Below-image info panel (always visible) ── */
     .pc-below {
@@ -359,7 +345,7 @@
     }
     .pc-below-cat {
         font-size: 10px; font-weight: 600;
-        color: #{{ $clrPrimary }};
+        color: var(--primary);
         text-transform: uppercase; letter-spacing: 1px;
         margin-bottom: 4px;
     }
@@ -372,7 +358,7 @@
         overflow: hidden;
     }
     .pc-below-price {
-        font-size: 15px; font-weight: 800; color: #{{ $clrPrimary }};
+        font-size: 15px; font-weight: 800; color: var(--primary);
     }
     .pc-below-currency { font-size: 12px; font-weight: 600; }
 
@@ -388,55 +374,54 @@
         display: flex; align-items: center;
         justify-content: space-between;
         margin-bottom: 28px; padding-bottom: 16px;
-        border-bottom: 2px solid #{{ $clrPrimary }};
+        border-bottom: 2px solid var(--primary);
     }
     .section-title {
-        font-family: 'Playfair Display', Georgia, serif;
+        font-family: var(--font);
         font-size: 22px; font-weight: 700;
-        color: #222; margin: 0;
-        font-style: italic; letter-spacing: 0;
+        color: #222; margin: 0; letter-spacing: 0;
     }
     .section-link {
         font-size: 11px; font-weight: 600;
-        color: #{{ $clrPrimary }};
+        color: var(--primary);
         padding: 7px 18px;
-        border: 1.5px solid #{{ $clrPrimary }};
+        border: 1.5px solid var(--primary);
         border-radius: 50px; transition: all 0.2s;
         text-transform: uppercase; letter-spacing: 1px;
     }
-    .section-link:hover { background: #{{ $clrPrimary }}; color: #{{ $clrText }}; }
+    .section-link:hover { background: var(--primary); color: var(--primary-text); }
     .product-section { padding: 50px 0 12px; }
 
     /* ══ BUTTONS ══ */
     .btn-primary-own {
         display: inline-flex; align-items: center; gap: 8px;
         padding: 13px 32px;
-        background: #{{ $clrPrimary }}; color: #{{ $clrText }};
+        background: var(--primary); color: var(--primary-text);
         border-radius: 2px; font-weight: 700; font-size: 12px;
-        border: 2px solid #{{ $clrPrimary }};
+        border: 2px solid var(--primary);
         transition: all 0.2s; cursor: pointer;
         text-transform: uppercase; letter-spacing: 1.5px;
     }
-    .btn-primary-own:hover { background: transparent; color: #{{ $clrPrimary }}; }
+    .btn-primary-own:hover { background: transparent; color: var(--primary); }
 
     /* Filter sidebar */
     .filter-sidebar { background: #fff; border-radius: 8px; border: 1px solid #ebebeb; overflow: hidden; margin-bottom: 20px; }
     .filter-sidebar-title {
-        font-size: 12px; font-weight: 700; color: #{{ $clrText }};
-        background: #{{ $clrPrimary }};
+        font-size: 12px; font-weight: 700; color: var(--primary-text);
+        background: var(--primary);
         padding: 12px 18px; text-transform: uppercase; letter-spacing: 1px;
         margin: 0; display: flex; justify-content: space-between;
         align-items: center; cursor: pointer;
     }
     .filter-sidebar ul { list-style: none; padding: 8px 0; margin: 0; max-height: 260px; overflow-y: auto; }
     .filter-sidebar ul::-webkit-scrollbar { width: 3px; }
-    .filter-sidebar ul::-webkit-scrollbar-thumb { background: #{{ $clrPrimary }}66; border-radius: 4px; }
+    .filter-sidebar ul::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--primary) 40%, transparent); border-radius: 4px; }
     .filter-sidebar ul li a {
         display: block; padding: 8px 18px; font-size: 13px; color: #555;
         border-left: 3px solid transparent; transition: all 0.15s;
     }
     .filter-sidebar ul li a:hover,
-    .filter-sidebar ul li.active a { color: #{{ $clrPrimary }}; background: #{{ $clrPrimary }}11; border-left-color: #{{ $clrPrimary }}; }
+    .filter-sidebar ul li.active a { color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, transparent); border-left-color: var(--primary); }
 
     /* ══ NEWSLETTER ══ */
     .newsletter-section {
@@ -444,8 +429,8 @@
         text-align: center; border-top: 1px solid #ebebeb;
     }
     .newsletter-section h2 {
-        font-family: 'Playfair Display', serif;
-        font-size: 28px; font-weight: 700; font-style: italic;
+        font-family: var(--font);
+        font-size: 28px; font-weight: 700;
         color: #222; margin-bottom: 8px;
     }
     .newsletter-section p { color: #999; font-size: 14px; margin-bottom: 26px; }
@@ -457,67 +442,67 @@
     .nl-form input {
         flex: 1; border: none; background: #fff; color: #333;
         padding: 13px 18px; font-size: 13px; outline: none;
-        font-family: '{{ $siteFontCss }}', sans-serif;
+        font-family: var(--font);
     }
     .nl-form input::placeholder { color: #ccc; }
     .nl-form button {
         padding: 13px 22px;
-        background: #{{ $clrPrimary }}; color: #{{ $clrText }};
+        background: var(--primary); color: var(--primary-text);
         border: none; font-size: 10.5px; font-weight: 700;
         letter-spacing: 1.5px; text-transform: uppercase;
-        cursor: pointer; font-family: '{{ $siteFontCss }}', sans-serif;
+        cursor: pointer; font-family: var(--font);
         transition: opacity 0.2s; white-space: nowrap;
     }
     .nl-form button:hover { opacity: 0.85; }
 
     /* ══ FOOTER ══ */
-    .site-footer { background: #{{ $clrPrimary }}; margin-top: 0; }
+    .site-footer { background: var(--primary); margin-top: 0; }
     .footer-top { padding: 52px 0 32px; }
     .footer-brand {
-        font-family: 'Playfair Display', serif;
-        font-size: 20px; font-weight: 700; font-style: italic;
-        color: #{{ $clrText }};
+        font-family: var(--font);
+        font-size: 20px; font-weight: 700;
+        color: var(--primary-text);
         text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px;
     }
     .footer-about {
-        color: rgba({{ $tr }},{{ $tg }},{{ $tb }},0.6);
+        color: color-mix(in srgb, var(--primary-text) 60%, transparent);
         font-size: 13px; line-height: 1.75;
         max-width: 260px; margin-bottom: 20px;
     }
     .footer-social { display: flex; gap: 10px; margin-top: 4px; }
     .footer-social a {
         width: 36px; height: 36px; border-radius: 50%;
-        background: rgba({{ $tr }},{{ $tg }},{{ $tb }},0.12);
-        color: #{{ $clrText }};
+        background: color-mix(in srgb, var(--primary-text) 12%, transparent);
+        color: var(--primary-text);
         display: flex; align-items: center; justify-content: center;
         font-size: 14px; transition: background 0.2s, transform 0.2s;
     }
     .footer-social a:hover {
-        background: rgba({{ $tr }},{{ $tg }},{{ $tb }},0.28);
-        transform: translateY(-2px); color: #{{ $clrText }};
+        background: color-mix(in srgb, var(--primary-text) 28%, transparent);
+        transform: translateY(-2px); color: var(--primary-text);
     }
     .footer-heading {
-        font-size: 11px; font-weight: 700; color: #{{ $clrText }};
+        font-size: 11px; font-weight: 700; color: var(--primary-text);
         text-transform: uppercase; letter-spacing: 2px;
         margin-bottom: 16px; padding-bottom: 10px;
-        border-bottom: 1px solid rgba({{ $tr }},{{ $tg }},{{ $tb }},0.15);
+        border-bottom: 1px solid color-mix(in srgb, var(--primary-text) 15%, transparent);
     }
     .footer-links { list-style: none; padding: 0; margin: 0; }
     .footer-links li { margin-bottom: 9px; }
     .footer-links a {
-        color: rgba({{ $tr }},{{ $tg }},{{ $tb }},0.6);
+        color: color-mix(in srgb, var(--primary-text) 60%, transparent);
         font-size: 13px; transition: color 0.2s, padding-left 0.15s;
     }
-    .footer-links a:hover { color: #{{ $clrText }}; padding-left: 4px; }
-    .footer-divider { border-color: rgba({{ $tr }},{{ $tg }},{{ $tb }},0.12); margin: 0; }
+    .footer-links a:hover { color: var(--primary-text); padding-left: 4px; }
+    .footer-divider { border-color: color-mix(in srgb, var(--primary-text) 12%, transparent); margin: 0; }
     .footer-bottom {
         padding: 18px 0;
         display: flex; justify-content: space-between;
         align-items: center; flex-wrap: wrap; gap: 8px;
     }
-    .footer-copy { color: rgba({{ $tr }},{{ $tg }},{{ $tb }},0.45); font-size: 12px; margin: 0; }
-    .footer-copy a { color: rgba({{ $tr }},{{ $tg }},{{ $tb }},0.65); }
-    .footer-copy a:hover { color: #{{ $clrText }}; }
+    .footer-copy { color: color-mix(in srgb, var(--primary-text) 45%, transparent); font-size: 12px; margin: 0; }
+    .footer-copy a { color: color-mix(in srgb, var(--primary-text) 65%, transparent); }
+    .footer-copy a:hover { color: var(--primary-text); }
 
     /* ══ WHATSAPP FLOAT ══ */
     .whatsapp-float {
@@ -643,7 +628,7 @@
                     <a href="{{ route('shop.front.account.orders', ['order-status' => 'pending']) }}">Orders</a>
                 <form action="{{ route('shop.front.logout') }}" method="post" style="margin-top:8px;">
                     @csrf
-                    <button style="background:none;border:none;color:#{{ $clrPrimary }};font-size:13.5px;font-family:Poppins,sans-serif;padding:12px 0;cursor:pointer;text-transform:uppercase;letter-spacing:0.5px;width:100%;text-align:left;">
+                    <button style="background:none;border:none;color:var(--primary);font-size:13.5px;font-family: var(--font);padding:12px 0;cursor:pointer;text-transform:uppercase;letter-spacing:0.5px;width:100%;text-align:left;">
                         Logout
                     </button>
                 </form>
@@ -760,16 +745,16 @@
 
             <!-- Mobile -->
             <div class="mobile-header">
-                <button id="mobileMenuToggle" style="background:none;border:none;color:#{{ $clrPrimary }};font-size:20px;cursor:pointer;padding:0;">
+                <button id="mobileMenuToggle" style="background:none;border:none;color:var(--primary);font-size:20px;cursor:pointer;padding:0;">
                     <i class="fas fa-bars"></i>
                 </button>
-                <a href="{{ route('shop.front.home') }}" style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#{{ $clrPrimary }};text-transform:uppercase;letter-spacing:2px;font-style:italic;">
+                <a href="{{ route('shop.front.home') }}" style="font-family: var(--font);font-size:18px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:2px;">
                     {{ $shop->name }}
                 </a>
-                <a href="{{ route('shop.front.checkout') }}" style="color:#{{ $clrPrimary }};font-size:18px;position:relative;">
+                <a href="{{ route('shop.front.checkout') }}" style="color:var(--primary);font-size:18px;position:relative;">
                     <i class="fas fa-shopping-bag"></i>
                     @if($cartCount > 0)
-                        <span style="position:absolute;top:-6px;right:-8px;background:#{{ $clrPrimary }};color:#{{ $clrText }};font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:50px;display:flex;align-items:center;justify-content:center;padding:0 3px;border:2px solid #fff;" class="totalItem">{{ $cartCount }}</span>
+                        <span style="position:absolute;top:-6px;right:-8px;background:var(--primary);color:var(--primary-text);font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:50px;display:flex;align-items:center;justify-content:center;padding:0 3px;border:2px solid #fff;" class="totalItem">{{ $cartCount }}</span>
                     @endif
                 </a>
             </div>

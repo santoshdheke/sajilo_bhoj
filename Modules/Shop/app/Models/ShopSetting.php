@@ -5,6 +5,7 @@ namespace Modules\Shop\Models;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Shop\Models\Concerns\BelongsToShop;
 use Modules\Shop\Support\ShopTenancy;
+use Modules\Shop\Support\ThemeColor;
 
 /**
  * Storefront settings of a shop, one row per shop (multiple_pasal kept these on its companies table):
@@ -37,7 +38,7 @@ class ShopSetting extends Model
     protected $table = 'settings';
 
     protected $fillable = [
-        'company_id', 'theme', 'logo_color', 'logo_color_two', 'text_color', 'font_family', 'announcement', 'about_us',
+        'company_id', 'theme', 'logo_color', 'font_family', 'announcement', 'about_us',
         'vat_number', 'default_tax_rate', 'receipt_footer', 'esewa_id', 'esewa_name', 'khalti_id', 'khalti_name',
         'khalti_secret_key', 'khalti_env', 'social_links', 'privacy_policy', 'terms', 'refund_policy',
     ];
@@ -61,13 +62,18 @@ class ShopSetting extends Model
         return static::firstOrCreate(['company_id' => $companyId]);
     }
 
-    /** Colours (hex without "#") and the Google Fonts name used by the storefront and back office. */
+    /**
+     * Colours (hex without "#") and the Google Fonts name used by the storefront and back office.
+     * The shop picks one theme colour; the dark shade and the text on it follow from that.
+     */
     public function brand(): array
     {
+        $primary = $this->logo_color ?: 'f97316';
+
         return [
-            'primary'   => $this->logo_color ?: 'f97316',
-            'secondary' => $this->logo_color_two ?: '1c252e',
-            'text'      => $this->text_color ?: 'ffffff',
+            'primary'   => $primary,
+            'secondary' => ThemeColor::dark($primary),
+            'text'      => ThemeColor::textOn($primary),
             'font'      => str_replace(' ', '+', $this->font_family ?: 'Inter'),
             'font_css'  => $this->font_family ?: 'Inter',
         ];

@@ -2,7 +2,7 @@
 
 @push('css')
 <style>
-    .sf-hero { background: radial-gradient(circle at 80% 30%, color-mix(in srgb, var(--primary) 45%, transparent), transparent 55%), linear-gradient(135deg, var(--dark), #0b0b1a); min-height: 360px; }
+    .sf-hero { background: radial-gradient(circle at 80% 30%, color-mix(in srgb, var(--primary) 45%, transparent), transparent 55%), linear-gradient(135deg, var(--dark), color-mix(in srgb, var(--dark) 50%, black)); min-height: 360px; }
     .sf-hero .carousel-item { min-height: 360px; }
     .sf-hero-img { max-height: 280px; object-fit: cover; }
     .sf-hero-ctl { width: 42px; height: 42px; top: 50%; transform: translateY(-50%); bottom: auto; opacity: 1; }

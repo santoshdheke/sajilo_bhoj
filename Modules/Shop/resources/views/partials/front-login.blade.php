@@ -34,7 +34,7 @@
     .sl-eye[aria-pressed="true"] .slash { display: inline; }
     .sl-remember { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: .92rem; cursor: pointer; }
     .sl-remember input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
-    .sl-btn { width: 100%; height: 48px; border: 0; border-radius: 10px; background: var(--primary); color: #{{ $brand['text'] }};
+    .sl-btn { width: 100%; height: 48px; border: 0; border-radius: 10px; background: var(--primary); color: var(--primary-text);
               font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; transition: filter .15s; }
     .sl-btn:hover { filter: brightness(.92); }
     .sl-btn:focus-visible, .sl-eye:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent); outline-offset: 2px; }

@@ -21,8 +21,8 @@
         border-bottom: 1px solid #f0f0f0;
         margin-bottom: 36px;
     }
-    .pd-breadcrumb a { color: #{{ $brand['primary'] }}; }
-    .pd-breadcrumb a:hover { text-decoration: underline; color: #{{ $brand['primary'] }}; }
+    .pd-breadcrumb a { color: var(--primary); }
+    .pd-breadcrumb a:hover { text-decoration: underline; color: var(--primary); }
     .pd-breadcrumb span { margin: 0 7px; color: #ddd; }
 
     /* ── Main product grid ── */
@@ -63,7 +63,7 @@
         padding-bottom: 4px;
     }
     .pd-thumbs::-webkit-scrollbar { height: 3px; }
-    .pd-thumbs::-webkit-scrollbar-thumb { background: #{{ $brand['primary'] }}55; border-radius: 3px; }
+    .pd-thumbs::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--primary) 33%, transparent); border-radius: 3px; }
 
     .pd-thumb {
         flex-shrink: 0;
@@ -79,8 +79,8 @@
         width: 100%; height: 100%;
         object-fit: cover; display: block;
     }
-    .pd-thumb.active { border-color: #{{ $brand['primary'] }}; }
-    .pd-thumb:hover { border-color: #{{ $brand['primary'] }}88; }
+    .pd-thumb.active { border-color: var(--primary); }
+    .pd-thumb:hover { border-color: color-mix(in srgb, var(--primary) 53%, transparent); }
 
     /* ── Product info ── */
     .pd-info { }
@@ -89,10 +89,10 @@
         display: inline-block;
         font-size: 11px; font-weight: 600;
         text-transform: uppercase; letter-spacing: 1.5px;
-        color: #{{ $brand['primary'] }};
+        color: var(--primary);
         margin-bottom: 10px;
     }
-    .pd-category-tag:hover { color: #{{ $brand['primary'] }}; text-decoration: underline; }
+    .pd-category-tag:hover { color: var(--primary); text-decoration: underline; }
 
     .pd-name {
         font-size: 26px; font-weight: 700;
@@ -103,7 +103,7 @@
 
     .pd-price {
         font-size: 28px; font-weight: 800;
-        color: #{{ $brand['primary'] }};
+        color: var(--primary);
         margin-bottom: 20px;
         display: flex;
         align-items: baseline;
@@ -111,7 +111,7 @@
     }
     .pd-price .currency {
         font-size: 16px; font-weight: 600;
-        color: #{{ $brand['primary'] }};
+        color: var(--primary);
     }
 
     .pd-divider { height: 1px; background: #f0f0f0; margin: 20px 0; }
@@ -131,14 +131,14 @@
         outline: none; cursor: pointer;
         transition: border-color 0.15s;
     }
-    .pd-attr-select:focus { border-color: #{{ $brand['primary'] }}; }
+    .pd-attr-select:focus { border-color: var(--primary); }
     .pd-attr-input {
         width: 100%; height: 42px; padding: 0 14px;
         border: 1.5px solid #e0e0e0; border-radius: 8px;
         font-size: 14px; color: #1a1a1a; background: #fff;
         outline: none; transition: border-color 0.15s;
     }
-    .pd-attr-input:focus { border-color: #{{ $brand['primary'] }}; }
+    .pd-attr-input:focus { border-color: var(--primary); }
 
     /* ── Quantity stepper ── */
     .pd-qty-label {
@@ -183,19 +183,19 @@
     .btn-pd-cart {
         display: flex; align-items: center; justify-content: center; gap: 8px;
         padding: 14px; border-radius: 8px;
-        background: #1a1a1a; color: #fff;
-        border: 2px solid #1a1a1a;
+        background: var(--dark); color: #fff;
+        border: 2px solid var(--dark);
         font-size: 13px; font-weight: 700;
         letter-spacing: 0.5px; cursor: pointer;
         transition: all 0.2s;
     }
-    .btn-pd-cart:hover { background: #333; border-color: #333; color: #fff; }
+    .btn-pd-cart:hover { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
 
     .btn-pd-buy {
         display: flex; align-items: center; justify-content: center; gap: 8px;
         padding: 14px; border-radius: 8px;
-        background: #{{ $brand['primary'] }}; color: #{{ $brand['text'] }};
-        border: 2px solid #{{ $brand['primary'] }};
+        background: var(--primary); color: var(--primary-text);
+        border: 2px solid var(--primary);
         font-size: 13px; font-weight: 700;
         letter-spacing: 0.5px; cursor: pointer;
         transition: all 0.2s;
@@ -233,7 +233,7 @@
         margin-bottom: -2px;
         cursor: pointer; transition: color 0.15s, border-color 0.15s;
     }
-    .pd-tab-btn.active { color: #{{ $brand['primary'] }}; border-bottom-color: #{{ $brand['primary'] }}; }
+    .pd-tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
     .pd-tab-pane { display: none; font-size: 14px; line-height: 1.8; color: #444; }
     .pd-tab-pane.active { display: block; }
 
@@ -242,18 +242,17 @@
     .pd-related-header {
         display: flex; align-items: center; justify-content: space-between;
         margin-bottom: 24px; padding-bottom: 14px;
-        border-bottom: 2px solid #{{ $brand['primary'] }};
+        border-bottom: 2px solid var(--primary);
     }
     .pd-related-title {
         font-size: 20px; font-weight: 700; color: #1a1a1a;
-        font-style: italic;
     }
     .pd-related-link {
         font-size: 12px; font-weight: 600;
-        color: #{{ $brand['primary'] }};
+        color: var(--primary);
         text-transform: uppercase; letter-spacing: 0.8px;
     }
-    .pd-related-link:hover { text-decoration: underline; color: #{{ $brand['primary'] }}; }
+    .pd-related-link:hover { text-decoration: underline; color: var(--primary); }
 
     /* ── Mobile ── */
     @media (max-width: 575px) {

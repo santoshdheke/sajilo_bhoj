@@ -29,7 +29,7 @@ class SettingController extends Controller
     ];
 
     /** Default colours (hex without "#"), used by "Reset to default". */
-    public const DEFAULT_COLORS = ['logo_color' => 'f97316', 'logo_color_two' => '1c252e', 'text_color' => 'ffffff'];
+    public const DEFAULT_COLORS = ['logo_color' => 'f97316'];
 
     /** Old ?tab= links (before the settings were split into pages). */
     private const OLD_TABS = ['store' => 'general', 'branding' => 'theme', 'social' => 'contact'];
@@ -106,23 +106,15 @@ class SettingController extends Controller
             return;
         }
 
-        $hex  = ['nullable', 'regex:/^#?[0-9A-Fa-f]{6}$/'];
         $data = $request->validate([
             'logo_color'     => ['required', 'regex:/^#?[0-9A-Fa-f]{6}$/'],
-            'logo_color_two' => $hex,
-            'text_color'     => $hex,
             'font_family'    => ['nullable', Rule::in(ShopSetting::FONTS)],
             'theme'          => ['nullable', Rule::in(array_keys(Storefront::THEMES))],
             'announcement'   => 'nullable|string|max:255',
         ], [], ['logo_color' => 'brand colour']);
 
-        // Colours are kept without "#", as the storefront expects.
-        $color = fn (?string $v, string $current) => strtolower(ltrim($v ?: $current, '#'));
-
         $settings->fill([
-            'logo_color'     => $color($data['logo_color'], $settings->logo_color),
-            'logo_color_two' => $color($data['logo_color_two'] ?? null, $settings->logo_color_two),
-            'text_color'     => $color($data['text_color'] ?? null, $settings->text_color),
+            'logo_color'     => strtolower(ltrim($data['logo_color'], '#')), // kept without "#", as the storefront expects
             'font_family'    => $data['font_family'] ?? $settings->font_family,
             'theme'          => $data['theme'] ?? $settings->theme,
             'announcement'   => $data['announcement'] ?? null,

@@ -9,7 +9,7 @@
     .hero-section {
         position: relative;
         overflow: hidden;
-        background: #1a1a1a;
+        background: var(--dark);
     }
 
     .hero-slide {
@@ -51,9 +51,9 @@
     }
 
     .hero-heading {
-        font-family: 'Playfair Display', Georgia, serif;
+        font-family: var(--font);
         font-size: clamp(38px, 5vw, 64px);
-        font-weight: 700; font-style: italic;
+        font-weight: 700;
         color: #ffffff;
         line-height: 1.08;
         margin-bottom: 16px;
@@ -71,11 +71,11 @@
     .hero-cta {
         display: inline-flex; align-items: center; gap: 10px;
         padding: 14px 34px;
-        background: #{{ $brand['primary'] }};
-        color: #{{ $brand['text'] }};
+        background: var(--primary);
+        color: var(--primary-text);
         font-size: 11.5px; font-weight: 700;
         text-transform: uppercase; letter-spacing: 2px;
-        border: 2px solid #{{ $brand['primary'] }};
+        border: 2px solid var(--primary);
         transition: all 0.22s;
     }
     .hero-cta:hover {
@@ -135,8 +135,8 @@
     .feature-item { display: flex; align-items: center; gap: 14px; padding: 0 8px; }
     .feature-icon {
         width: 44px; height: 44px; border-radius: 50%;
-        background: #{{ $brand['primary'] }};
-        color: #{{ $brand['text'] }};
+        background: var(--primary);
+        color: var(--primary-text);
         display: flex; align-items: center; justify-content: center;
         font-size: 17px; flex-shrink: 0;
     }

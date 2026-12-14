@@ -40,7 +40,7 @@
             @php $isActive = $status === $s; @endphp
             <a href="{{ route('shop.front.account.orders', ['order-status' => $s]) }}"
                style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid;transition:all .15s;
-                      {{ $isActive ? 'background:#'.$brand['primary'].';color:#'.$brand['text'].';border-color:#'.$brand['primary'].';box-shadow:0 3px 10px rgba(0,0,0,.12);' : 'background:#fff;color:#6b7280;border-color:#e8eaed;' }}">
+                      {{ $isActive ? 'background:var(--primary);color:var(--primary-text);border-color:var(--primary);box-shadow:0 3px 10px rgba(0,0,0,.12);' : 'background:#fff;color:#6b7280;border-color:#e8eaed;' }}">
                 <i class="{{ $ic }}" style="font-size:12px;"></i> {{ $lbl }}
             </a>
             @endforeach
@@ -119,10 +119,10 @@
                         {{-- Footer row --}}
                         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
                             <div style="font-size:15px;font-weight:800;color:#111;">
-                                Total: <span style="color:#{{ $brand['primary'] }};">Rs. {{ number_format($order->total_amount) }}</span>
+                                Total: <span style="color:var(--primary);">Rs. {{ number_format($order->total_amount) }}</span>
                             </div>
                             <a href="{{ route('shop.front.order.show', $order->order_number) }}"
-                               style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:#{{ $brand['primary'] }};color:#{{ $brand['text'] }};border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;transition:opacity .15s;"
+                               style="display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:var(--primary);color:var(--primary-text);border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;transition:opacity .15s;"
                                onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
                                 <i class="fas fa-eye" style="font-size:12px;"></i> View Details
                             </a>
@@ -138,7 +138,7 @@
                         <h4>{{ $emptyMsg }}</h4>
                         <p>When you have {{ $status === 'cancelled' ? 'cancelled' : ($status === 'delivered' ? 'delivered' : 'pending') }} orders, they'll appear here.</p>
                         <a href="{{ route('shop.front.store') }}"
-                           style="display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:#{{ $brand['primary'] }};color:#{{ $brand['text'] }};border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;">
+                           style="display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:var(--primary);color:var(--primary-text);border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;">
                             <i class="fas fa-store"></i> Shop Now
                         </a>
                     </div>

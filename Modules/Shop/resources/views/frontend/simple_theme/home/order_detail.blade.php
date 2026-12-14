@@ -12,7 +12,7 @@
         display: flex; align-items: center; gap: 6px;
         margin-bottom: 28px; flex-wrap: wrap;
     }
-    .od-breadcrumb a { color: #{{ $brand['primary'] }}; }
+    .od-breadcrumb a { color: var(--primary); }
     .od-breadcrumb a:hover { text-decoration: underline; }
     .od-breadcrumb i { font-size: 9px; color: #d1d5db; }
 
@@ -55,7 +55,7 @@
         width: 34px; height: 34px; border-radius: 9px;
         display: flex; align-items: center; justify-content: center;
         font-size: 14px; flex-shrink: 0;
-        background: #{{ $brand['primary'] }}18; color: #{{ $brand['primary'] }};
+        background: color-mix(in srgb, var(--primary) 9%, transparent); color: var(--primary);
     }
     .od-card-title { font-size: 14px; font-weight: 800; color: #111; margin: 0; }
 
@@ -104,7 +104,7 @@
         font-size: 16px; font-weight: 800; color: #111;
         background: #fafbfc; border-top: 1px solid #e8eaed;
     }
-    .od-total-amt { color: #{{ $brand['primary'] }}; font-size: 20px; }
+    .od-total-amt { color: var(--primary); font-size: 20px; }
 
     /* ── Status badge ── */
     .od-status-badge {
@@ -189,7 +189,7 @@
     @endif
     <div class="od-card" style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
         <div style="font-size:13.5px;color:#374151;">
-            <i class="fas fa-wallet mr-2" style="color:#{{ $brand['primary'] }};"></i>Payment: <strong>{{ $order->payment_method_label }}</strong>
+            <i class="fas fa-wallet mr-2" style="color:var(--primary);"></i>Payment: <strong>{{ $order->payment_method_label }}</strong>
             @if (in_array($order->payment_method, ['khalti_qr', 'esewa_qr']) && $order->payment_status === 'pending')
                 <span style="color:#9ca3af;"> — we'll confirm your payment screenshot shortly.</span>
             @endif
@@ -289,7 +289,7 @@
         </a>
         @endif
         <a href="{{ route('shop.front.store') }}"
-           style="display:inline-flex;align-items:center;gap:7px;padding:11px 20px;background:#{{ $brand['primary'] }};color:#{{ $brand['text'] }};border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;">
+           style="display:inline-flex;align-items:center;gap:7px;padding:11px 20px;background:var(--primary);color:var(--primary-text);border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;">
             <i class="fas fa-store" style="font-size:11px;"></i> Continue Shopping
         </a>
     </div>

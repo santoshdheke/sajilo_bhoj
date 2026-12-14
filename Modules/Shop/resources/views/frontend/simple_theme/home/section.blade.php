@@ -11,13 +11,13 @@
     .sec-breadcrumb {
         font-size: 12px; color: #bbb; margin-bottom: 6px;
     }
-    .sec-breadcrumb a { color: #{{ $brand['primary'] }}; }
-    .sec-breadcrumb a:hover { text-decoration: underline; color: #{{ $brand['primary'] }}; }
+    .sec-breadcrumb a { color: var(--primary); }
+    .sec-breadcrumb a:hover { text-decoration: underline; color: var(--primary); }
     .sec-breadcrumb span { margin: 0 6px; }
 
     .sec-title {
-        font-family: 'Playfair Display', Georgia, serif;
-        font-size: 26px; font-weight: 700; font-style: italic;
+        font-family: var(--font);
+        font-size: 26px; font-weight: 700;
         color: #1a1a1a; margin: 0 0 4px;
     }
     .sec-count { font-size: 13px; color: #aaa; }
@@ -46,8 +46,8 @@
     }
 
     .sec-sidebar-head {
-        background: #{{ $brand['primary'] }};
-        color: #{{ $brand['text'] }};
+        background: var(--primary);
+        color: var(--primary-text);
         padding: 11px 16px;
         font-size: 11px; font-weight: 700;
         text-transform: uppercase; letter-spacing: 1.2px;
@@ -65,9 +65,9 @@
     }
     .sec-sidebar-list li a:hover,
     .sec-sidebar-list li.active a {
-        color: #{{ $brand['primary'] }};
-        background: #{{ $brand['primary'] }}0d;
-        border-left-color: #{{ $brand['primary'] }};
+        color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 5%, transparent);
+        border-left-color: var(--primary);
     }
 
     /* ── Main content ── */

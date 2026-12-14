@@ -6,8 +6,8 @@
        STORE PAGE
     ═══════════════════════════ */
     .store-hero {
-        background: #{{ $brand['secondary'] }}18;
-        border-bottom: 1px solid #{{ $brand['primary'] }}22;
+        background: color-mix(in srgb, var(--dark) 9%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--primary) 13%, transparent);
         padding: 28px 0 22px;
     }
 
@@ -17,8 +17,8 @@
         margin-bottom: 6px;
     }
 
-    .store-breadcrumb a { color: #{{ $brand['primary'] }}; }
-    .store-breadcrumb a:hover { color: #{{ $brand['primary'] }}; text-decoration: underline; }
+    .store-breadcrumb a { color: var(--primary); }
+    .store-breadcrumb a:hover { color: var(--primary); text-decoration: underline; }
     .store-breadcrumb span { margin: 0 6px; color: #ccc; }
 
     .store-title {
@@ -96,9 +96,9 @@
 
     .sf-list li a:hover,
     .sf-list li.active a {
-        background: #{{ $brand['primary'] }}12;
-        color: #{{ $brand['primary'] }};
-        border-left-color: #{{ $brand['primary'] }};
+        background: color-mix(in srgb, var(--primary) 7%, transparent);
+        color: var(--primary);
+        border-left-color: var(--primary);
         padding-left: 14px;
     }
 
@@ -108,7 +108,7 @@
         font-weight: 400;
     }
 
-    .sf-list li.active .sf-count { color: #{{ $brand['primary'] }}88; }
+    .sf-list li.active .sf-count { color: color-mix(in srgb, var(--primary) 53%, transparent); }
 
     /* Clear filters link */
     .sf-clear {
@@ -116,12 +116,12 @@
         align-items: center;
         gap: 5px;
         font-size: 12px;
-        color: #{{ $brand['primary'] }};
+        color: var(--primary);
         margin-top: 4px;
         font-weight: 500;
     }
 
-    .sf-clear:hover { text-decoration: underline; color: #{{ $brand['primary'] }}; }
+    .sf-clear:hover { text-decoration: underline; color: var(--primary); }
 
     /* Mobile filter toggle */
     .filter-toggle-btn {
@@ -129,7 +129,7 @@
         align-items: center;
         gap: 8px;
         padding: 9px 20px;
-        background: #1a1a1a;
+        background: var(--dark);
         color: #fff;
         border: none;
         border-radius: 8px;
@@ -145,7 +145,7 @@
         align-items: center;
         justify-content: space-between;
         padding-bottom: 18px;
-        border-bottom: 2px solid #{{ $brand['primary'] }};
+        border-bottom: 2px solid var(--primary);
         margin-bottom: 24px;
         flex-wrap: wrap;
         gap: 10px;
@@ -172,7 +172,7 @@
         transition: border-color 0.2s;
     }
 
-    .sort-select:focus { border-color: #{{ $brand['primary'] }}; }
+    .sort-select:focus { border-color: var(--primary); }
 
     /* Search pill */
     .active-filter-pill {
@@ -180,16 +180,16 @@
         align-items: center;
         gap: 6px;
         padding: 5px 12px;
-        background: #{{ $brand['primary'] }}15;
-        color: #{{ $brand['primary'] }};
+        background: color-mix(in srgb, var(--primary) 8%, transparent);
+        color: var(--primary);
         border-radius: 50px;
         font-size: 12px;
         font-weight: 600;
-        border: 1px solid #{{ $brand['primary'] }}40;
+        border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
     }
 
     .active-filter-pill a {
-        color: #{{ $brand['primary'] }};
+        color: var(--primary);
         font-size: 14px;
         line-height: 1;
         margin-left: 2px;
@@ -220,15 +220,15 @@
         align-items: center;
         gap: 8px;
         padding: 12px 28px;
-        background: #{{ $brand['primary'] }};
-        color: #{{ $brand['text'] }};
+        background: var(--primary);
+        color: var(--primary-text);
         border-radius: 50px;
         font-size: 13px;
         font-weight: 700;
         transition: opacity 0.2s;
     }
 
-    .btn-browse:hover { opacity: 0.85; color: #{{ $brand['text'] }}; }
+    .btn-browse:hover { opacity: 0.85; color: var(--primary-text); }
 
     /* Pagination */
     .store-pagination {
@@ -256,9 +256,9 @@
 
     .store-pagination .page-item.active .page-link,
     .store-pagination .page-item .page-link:hover {
-        background: #{{ $brand['primary'] }};
-        color: #{{ $brand['text'] }};
-        border-color: #{{ $brand['primary'] }};
+        background: var(--primary);
+        color: var(--primary-text);
+        border-color: var(--primary);
     }
 
     /* ── Responsive ── */
