@@ -78,7 +78,7 @@
                     <input class="po-input {{ $error ? 'po-invalid' : '' }}" id="{{ $id }}" type="{{ $field['type'] }}" name="{{ $name }}" value="{{ $old }}"
                            placeholder="{{ $field['placeholder'] ?? '' }}" @required($req)
                            @if ($field['type'] === 'text') maxlength="255" @endif
-                           @if ($field['type'] === 'date') min="{{ now()->toDateString() }}" @endif
+                           @if ($field['type'] === 'date') min="{{ \Modules\Shop\Support\LocalTime::today() }}" @endif
                            @if ($field['type'] === 'number') step="any" @endif>
             @endswitch
 

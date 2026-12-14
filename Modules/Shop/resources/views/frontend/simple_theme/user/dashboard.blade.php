@@ -91,7 +91,7 @@
                                 <tr style="border-bottom:1px solid #f3f4f6;transition:background .1s;" onmouseover="this.style.background='#f8f9fb'" onmouseout="this.style.background=''">
                                     <td style="padding:14px 20px;">
                                         <div style="font-weight:700;color:#111;">{{ $order->order_number_format }}</div>
-                                        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">{{ optional($order->created_at)->format('d M Y') }}</div>
+                                        <div style="font-size:12px;color:#9ca3af;margin-top:2px;">{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'd M Y') }}</div>
                                     </td>
                                     <td style="padding:14px 20px;color:#6b7280;">{{ count($order->orderProduces) }} item{{ count($order->orderProduces) != 1 ? 's' : '' }}</td>
                                     <td style="padding:14px 20px;text-align:right;font-weight:700;color:#111;">Rs. {{ number_format($order->total_amount) }}</td>

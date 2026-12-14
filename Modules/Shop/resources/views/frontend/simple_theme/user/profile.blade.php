@@ -82,7 +82,7 @@
                     <div class="pf-icon"><i class="fas fa-calendar-alt"></i></div>
                     <div style="flex:1;">
                         <div class="pf-label">Member Since</div>
-                        <div class="pf-value">{{ optional($user?->created_at)->format('d F Y') ?? '—' }}</div>
+                        <div class="pf-value">{{ \Modules\Shop\Support\LocalTime::format($user?->created_at, 'd F Y') ?: '—' }}</div>
                     </div>
                 </div>
 

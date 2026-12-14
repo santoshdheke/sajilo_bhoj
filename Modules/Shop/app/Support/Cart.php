@@ -54,15 +54,21 @@ class Cart
         session()->forget(self::key());
     }
 
-    /** Cart lines with their current product (lines whose product was deleted are dropped). */
+    /**
+     * Cart lines with their current product and unit price (lines whose product was deleted are dropped).
+     * Quantity prices count all pieces of a product, also when its lines have different options.
+     */
     public static function lines(): Collection
     {
         $lines    = self::stored();
-        $products = Product::with('productImage', 'category')->whereIn('id', array_column($lines, 'product_id'))->get()->keyBy('id');
+        $products = Product::with('productImage', 'category', 'productPricePerOrders')->whereIn('id', array_column($lines, 'product_id'))->get()->keyBy('id');
 
         return collect($lines)
             ->filter(fn ($line) => isset($products[$line['product_id']]))
-            ->map(fn ($line) => $line + ['product' => $products[$line['product_id']]]);
+            ->map(fn ($line) => $line + [
+                'product' => $products[$line['product_id']],
+                'price'   => $products[$line['product_id']]->priceFor(self::quantityOf($line['product_id'])),
+            ]);
     }
 
     public static function quantityOf(int $productId): int
@@ -72,7 +78,7 @@ class Cart
 
     public static function total(): float
     {
-        return (float) self::lines()->sum(fn ($line) => (float) $line['product']->price * $line['quantity']);
+        return (float) self::lines()->sum(fn ($line) => $line['price'] * $line['quantity']);
     }
 
     /**
@@ -85,7 +91,7 @@ class Cart
             'product' => [
                 'id'    => $line['product']->id,
                 'name'  => $line['product']->name,
-                'price' => (float) $line['product']->price,
+                'price' => $line['price'],
                 'image' => $line['product']->image_url ?: asset('shop/frontend/simple_theme/img/product-'.(($line['product']->id % 28) + 1).'.jpg'),
             ],
             'attribute' => $line['attribute'],

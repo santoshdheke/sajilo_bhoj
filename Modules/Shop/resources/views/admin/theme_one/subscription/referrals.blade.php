@@ -114,7 +114,7 @@
                             <span class="tp-status {{ $stCls }}">{{ $stLabel }}{{ $csub?->plan && $stCls !== 'new' ? ' · ' . $csub->plan->name : '' }}</span></div>
                         <div class="m">
                             @if ($domain)<a class="rf-domain" href="{{ request()->getScheme() }}://{{ $domain }}" target="_blank" rel="noopener">{{ $domain }}</a> · @endif
-                            Added {{ $client->created_at->format('d M Y') }}
+                            Added {{ \Modules\Shop\Support\LocalTime::format($client->created_at, 'd M Y') }}
                         </div>
                     </div>
                     <div class="rf-earned">
@@ -144,7 +144,7 @@
                                 <span class="rf-pill {{ $tx->withdrawal->status }}">{{ ['pending' => 'Being paid', 'paid' => 'Paid', 'rejected' => 'Returned'][$tx->withdrawal->status] ?? $tx->withdrawal->status }}</span>
                             @endif
                         </div>
-                        <div class="m">{{ $tx->created_at->format('d M Y, h:i A') }} · {{ $tx->note }}@if ($tx->withdrawal?->payout_reference) · Ref {{ $tx->withdrawal->payout_reference }}@endif</div>
+                        <div class="m">{{ \Modules\Shop\Support\LocalTime::format($tx->created_at, 'd M Y, h:i A') }} · {{ $tx->note }}@if ($tx->withdrawal?->payout_reference) · Ref {{ $tx->withdrawal->payout_reference }}@endif</div>
                     </div>
                     <div class="amt {{ $dir }}">{{ $sign }}Nrs {{ number_format((float) $tx->amount, 2) }}</div>
                 </div>

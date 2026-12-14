@@ -12,6 +12,7 @@ use Modules\Shop\Models\Product;
 use Modules\Shop\Models\PurchaseOrder;
 use Modules\Shop\Models\PurchaseOrderItem;
 use Modules\Shop\Models\Supplier;
+use Modules\Shop\Support\LocalTime;
 use Modules\Shop\Support\ShopTenancy;
 
 /** Suppliers and purchase orders (stock in), as in multiple_pasal's SupplierController. */
@@ -104,7 +105,7 @@ class SupplierController extends Controller
                 'paid_amount'    => $paid,
                 'status'         => 'received', // recorded on arrival: its quantities are stock in
                 'payment_status' => $paid >= $total ? 'paid' : ($paid > 0 ? 'partial' : 'unpaid'),
-                'order_date'     => $data['order_date'] ?? now(),
+                'order_date'     => $data['order_date'] ?? LocalTime::today(),
                 'notes'          => $data['notes'] ?? null,
             ]);
 
@@ -135,7 +136,7 @@ class SupplierController extends Controller
     private function newPoNumber(): string
     {
         do {
-            $number = 'PO-'.date('Ymd').'-'.random_int(1000, 9999);
+            $number = 'PO-'.LocalTime::now()->format('Ymd').'-'.random_int(1000, 9999);
         } while (PurchaseOrder::withoutGlobalScopes()->where('po_number', $number)->exists());
 
         return $number;

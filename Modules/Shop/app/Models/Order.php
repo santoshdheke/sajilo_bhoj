@@ -24,7 +24,7 @@ class Order extends Model
     protected $fillable = [
         'company_id', 'order_number', 'user_id', 'customer_id', 'full_name', 'phone_number', 'email',
         'address', 'address_detail', 'latitude', 'longitude',
-        'total_amount', 'discount', 'tax_amount', 'paid_amount',
+        'total_amount', 'discount', 'tax_amount', 'paid_amount', 'account_paid', 'refunded_amount', 'refund_method',
         'order_status', 'payment_method', 'sale_type', 'billing_details',
         'payment_status', 'paid_at',
     ];
@@ -36,6 +36,8 @@ class Order extends Model
         'discount'        => 'decimal:2',
         'tax_amount'      => 'decimal:2',
         'paid_amount'     => 'decimal:2',
+        'account_paid'    => 'decimal:2',
+        'refunded_amount' => 'decimal:2',
     ];
 
     public function orderProducts(): HasMany { return $this->hasMany(OrderProduct::class); }
@@ -46,7 +48,23 @@ class Order extends Model
     public function getOrderNumberFormatAttribute(): string { return 'ODR-'.$this->order_number; }
     public function getGrandTotalAttribute(): float { return max(0, (float) $this->total_amount - (float) $this->discount); }
     public function getChangeAmountAttribute(): float { return $this->paid_amount ? max(0, (float) $this->paid_amount - $this->grand_total) : 0; }
-    public function getDueAmountAttribute(): float { return max(0, $this->grand_total - (float) $this->paid_amount); }
+    /** Still to be paid; nothing is due on a cancelled order. */
+    public function getDueAmountAttribute(): float { return $this->order_status === 'cancelled' ? 0 : max(0, round($this->grand_total - (float) $this->paid_amount, 2)); }
+    /** Money the shop kept for this order (paid, less the change given back). */
+    public function getReceivedAmountAttribute(): float { return min((float) $this->paid_amount, $this->grand_total); }
+
+    /** The order's total split by how it was paid: ['Cash' => 2000, 'Credit (udhar)' => 500]. */
+    public function paymentSplit(): array
+    {
+        $method = $this->payment_method_label ?: 'Other';
+
+        return array_filter([
+            $method                                                                  => round($this->received_amount - (float) $this->account_paid, 2),
+            'Customer account'                                                       => (float) $this->account_paid,
+            $this->payment_status === 'credit' ? 'Credit (udhar)' : $method.' (not paid yet)' => $this->due_amount,
+        ], fn ($amount) => $amount > 0);
+    }
+
     public function getPaymentMethodLabelAttribute(): string
     {
         if ($this->sale_type === 'online' && isset(self::ONLINE_PAYMENT_METHODS[$this->payment_method])) {
@@ -67,7 +85,7 @@ class Order extends Model
     public static function newNumber(): string
     {
         do {
-            $number = date('Ymd').'-'.str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
+            $number = \Modules\Shop\Support\LocalTime::now()->format('Ymd').'-'.str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
         } while (static::withoutGlobalScopes()->where('order_number', $number)->exists());
 
         return $number;

@@ -66,6 +66,9 @@ class HomeController extends Controller
         $values = ProductAttribute::with('productAttributeValues')->where('product_id', $product->id)->get()->keyBy('attribute_id');
         $product->category->attributes->each(fn ($attribute) => $attribute->setRelation('productAttribute', $values[$attribute->id] ?? null));
 
+        // The product's own order form replaces a category attribute of the same name (no two colour pickers).
+        $product->category->setRelation('attributes', ProductOptions::withoutFormFields($product->category->attributes, $product));
+
         return view(Storefront::view(self::VIEW.'product'), compact('product'));
     }
 
@@ -201,7 +204,7 @@ class HomeController extends Controller
                 'phone_number'    => $data['phone_number'] ?? $customer->phone_number,
                 'address'         => $data['address'] ?? $customer->address_one,
                 'address_detail'  => $data['address_detail'] ?? null,
-                'total_amount'    => $lines->sum(fn ($line) => (float) $line['product']->price * $line['quantity']),
+                'total_amount'    => $lines->sum(fn ($line) => $line['price'] * $line['quantity']),
                 'payment_method'  => $paymentMethod,
                 'payment_status'  => 'pending',
                 'order_status'    => 'pending',
@@ -213,7 +216,7 @@ class HomeController extends Controller
                 OrderProduct::create([
                     'order_id'              => $order->id,
                     'product_id'            => $line['product']->id,
-                    'unit_price'            => $line['product']->price ?? 0,
+                    'unit_price'            => $line['price'],
                     'quantity'              => $line['quantity'],
                     'attribute_description' => $line['attribute'],
                 ]);

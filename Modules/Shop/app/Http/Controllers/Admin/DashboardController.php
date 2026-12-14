@@ -3,7 +3,6 @@
 namespace Modules\Shop\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Modules\Shop\Models\Customer;
@@ -12,27 +11,32 @@ use Modules\Shop\Models\Order;
 use Modules\Shop\Models\OrderProduct;
 use Modules\Shop\Models\Product;
 use Modules\Shop\Models\PurchaseOrder;
+use Modules\Shop\Support\LocalTime;
 
 /** multiple_pasal's admin DashboardController::index. All queries are scoped to the current shop. */
 class DashboardController extends Controller
 {
     public function index(): View
     {
-        $today = Carbon::today();
-        $month = Carbon::now();
+        // Local (Nepal) days; created_at is stored in UTC, so it is compared with UTC ranges.
+        $now   = LocalTime::now();
+        $today = $now->toDateString();
+        $month = $now;
+        $day   = fn ($date) => LocalTime::utc($date->copy()->startOfDay(), $date->copy()->endOfDay());
+        $thisMonth = LocalTime::utc($now->copy()->startOfMonth(), $now->copy()->endOfMonth());
         $net   = DB::raw('total_amount - discount');
 
         $sales = fn () => Order::where('order_status', '!=', 'cancelled');
 
-        $todaySales    = $sales()->whereDate('created_at', $today)->sum($net);
-        $monthlySales  = $sales()->whereMonth('created_at', $month->month)->whereYear('created_at', $month->year)->sum($net);
-        $todayOrders   = Order::whereDate('created_at', $today)->count();
-        $monthlyOrders = Order::whereMonth('created_at', $month->month)->whereYear('created_at', $month->year)->count();
+        $todaySales    = $sales()->whereBetween('created_at', $day($now))->sum($net);
+        $monthlySales  = $sales()->whereBetween('created_at', $thisMonth)->sum($net);
+        $todayOrders   = $sales()->whereBetween('created_at', $day($now))->count();
+        $monthlyOrders = $sales()->whereBetween('created_at', $thisMonth)->count();
 
         // Profit this month: revenue - cost of goods sold - expenses.
-        $orderIdsThisMonth = $sales()->whereMonth('created_at', $month->month)->whereYear('created_at', $month->year)->pluck('id');
+        $orderIdsThisMonth = $sales()->whereBetween('created_at', $thisMonth)->pluck('id');
         $monthlyCogs = OrderProduct::with('product')->whereIn('order_id', $orderIdsThisMonth)->get()
-            ->sum(fn ($op) => (float) ($op->product->cost_price ?? 0) * $op->quantity);
+            ->sum('line_cost');
         $monthlyExpenses = Expense::whereMonth('expense_date', $month->month)->whereYear('expense_date', $month->year)->sum('amount');
         $monthlyProfit   = $monthlySales - $monthlyCogs - $monthlyExpenses;
 
@@ -47,12 +51,12 @@ class DashboardController extends Controller
 
         $recentOrders = Order::withCount('orderProducts')->latest()->limit(8)->get();
 
-        $weekStart = Carbon::now()->startOfWeek();
-        $weekEnd   = Carbon::now()->endOfWeek();
+        $weekStart = $now->copy()->startOfWeek();
+        $weekEnd   = $now->copy()->endOfWeek();
 
         $reportSales = [
             'daily'   => $todaySales,
-            'weekly'  => $sales()->whereBetween('created_at', [$weekStart, $weekEnd])->sum($net),
+            'weekly'  => $sales()->whereBetween('created_at', LocalTime::utc($weekStart, $weekEnd))->sum($net),
             'monthly' => $monthlySales,
         ];
         $reportPurchase = [
@@ -69,12 +73,12 @@ class DashboardController extends Controller
         // Last 7 days.
         $chart = [];
         for ($i = 6; $i >= 0; $i--) {
-            $day = Carbon::today()->subDays($i);
+            $date = $now->copy()->subDays($i);
             $chart[] = [
-                'label'    => $day->format('D'),
-                'sales'    => (float) $sales()->whereDate('created_at', $day)->sum($net),
-                'purchase' => (float) PurchaseOrder::whereDate('order_date', $day)->sum('total'),
-                'expense'  => (float) Expense::whereDate('expense_date', $day)->sum('amount'),
+                'label'    => $date->format('D'),
+                'sales'    => (float) $sales()->whereBetween('created_at', $day($date))->sum($net),
+                'purchase' => (float) PurchaseOrder::whereDate('order_date', $date->toDateString())->sum('total'),
+                'expense'  => (float) Expense::whereDate('expense_date', $date->toDateString())->sum('amount'),
             ];
         }
 

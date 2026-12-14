@@ -23,7 +23,7 @@
                     <div class="mb-3"><label class="form-label fw-semibold">Amount (Rs.) <span class="text-danger">*</span></label>
                         <input class="form-control" type="number" step="0.01" min="0.01" name="amount" value="{{ old('amount') }}" required></div>
                     <div class="mb-3"><label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
-                        <input class="form-control" type="date" name="expense_date" value="{{ old('expense_date', now()->toDateString()) }}" required></div>
+                        <input class="form-control" type="date" name="expense_date" value="{{ old('expense_date', \Modules\Shop\Support\LocalTime::today()) }}" required></div>
                     <div class="mb-3"><label class="form-label fw-semibold">Description</label>
                         <input class="form-control" name="description" value="{{ old('description') }}" maxlength="255"></div>
                     <div class="mb-4"><label class="form-label fw-semibold">Reference</label>

@@ -40,6 +40,21 @@
     </div>
 </div>
 
+{{-- Order form of a product (colour, size...): filled in when it is added to the bill --}}
+<div class="modal fade" id="optionsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="optionsForm">
+            <div class="modal-header"><h5 class="modal-title" id="optionsTitle"></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body" id="optionsBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save options</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="page-head mb-3">
     <div class="page-title mb-0"><h2>Point of Sale</h2><p>Click products or scan a barcode to add them to the bill.</p></div>
     <a class="btn btn-outline-primary btn-sm" href="{{ route('shop.admin.order.index') }}"><i class="bi bi-clock-history me-1"></i>Sales history</a>
@@ -80,8 +95,9 @@
                         </div>
                         <div class="small mt-1" id="customerBalance"></div>
                         <div class="row g-2 mt-1" id="walkinFields">
-                            <div class="col-6"><input class="form-control form-control-sm" name="customer_name" placeholder="Name (optional)" value="{{ old('customer_name') }}"></div>
-                            <div class="col-6"><input class="form-control form-control-sm" name="customer_phone" placeholder="Phone (optional)" value="{{ old('customer_phone') }}"></div>
+                            <div class="col-6"><input class="form-control form-control-sm" name="customer_name" placeholder="Name" maxlength="255" value="{{ old('customer_name') }}"></div>
+                            <div class="col-6"><input class="form-control form-control-sm" name="customer_phone" placeholder="Phone" maxlength="20" value="{{ old('customer_phone') }}"></div>
+                            <div class="col-12 form-text mt-1">Optional. For a credit sale enter both: the customer is saved with the bill.</div>
                         </div>
                     </div>
 
@@ -126,6 +142,8 @@
     var fmt = function (n) { n = Math.round((+n || 0) * 100) / 100; return 'Rs. ' + n.toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
     var esc = function (t) { var d = document.createElement('div'); d.textContent = t == null ? '' : t; return d.innerHTML; };
 
+    var attr = function (t) { return esc(t).replace(/"/g, '&quot;'); };
+
     // ── Products ──
     function renderProducts() {
         var q = search.value.trim().toLowerCase();
@@ -156,12 +174,65 @@
     // ── Cart ──
     function add(id) {
         var p = PRODUCTS.find(function (x) { return x.id === id; }); if (!p) return;
-        var line = cart.find(function (l) { return l.id === id; });
-        var inCart = line ? line.qty : 0;
-        if (inCart + 1 > p.stock) { notify.error('Only ' + p.stock + ' of "' + p.name + '" in stock.'); return; }
-        if (line) line.qty++; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, stock: p.stock });
+        if (qtyOf(id) + 1 > p.stock) { notify.error('Only ' + p.stock + ' of "' + p.name + '" in stock.'); return; }
+        if (p.fields.some(function (f) { return f.required; })) { askOptions(p, {}, function (custom) { addLine(p, custom); }); return; }
+        addLine(p, {});
+    }
+    // Same product with the same options: one line.
+    function addLine(p, custom) {
+        var key = JSON.stringify(custom);
+        var line = cart.find(function (l) { return l.id === p.id && JSON.stringify(l.custom) === key; });
+        if (line) line.qty++; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, stock: p.stock, product: p, custom: custom });
         renderCart();
     }
+    function qtyOf(id, except) { return cart.reduce(function (s, l) { return s + (l.id === id && l !== except ? l.qty : 0); }, 0); }
+
+    // Quantity prices ("10-50 pcs: Rs. 1,000") count all pieces of a product; a price typed by hand stays.
+    function applyPrices() {
+        cart.forEach(function (l) {
+            if (l.manual) return;
+            var qty = qtyOf(l.id);
+            var tier = l.product.tiers.filter(function (t) { return qty >= t.min && (!t.max || qty <= t.max); }).sort(function (a, b) { return b.min - a.min; })[0];
+            l.price = tier ? tier.price : l.product.price;
+            if (l.priceInput) l.priceInput.value = l.price;
+        });
+    }
+
+    // ── Product order form ──
+    var optionsForm = document.getElementById('optionsForm'), optionsDone = null, optionsProduct = null;
+    function askOptions(p, current, done) {
+        optionsProduct = p; optionsDone = done;
+        document.getElementById('optionsTitle').textContent = p.name;
+        document.getElementById('optionsBody').innerHTML = p.fields.map(function (f, i) {
+            var val = current[f.key], req = f.required ? ' required' : '', id = 'opt' + i, input;
+            if (f.type === 'checkbox') {
+                input = f.options.map(function (o, j) {
+                    return '<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="' + esc(f.key) + '" id="' + id + '_' + j + '" value="' + attr(o) + '"' + ((val || []).indexOf(o) !== -1 ? ' checked' : '') + '><label class="form-check-label" for="' + id + '_' + j + '">' + esc(o) + '</label></div>';
+                }).join('');
+            } else if (f.options && f.options.length) {
+                input = '<select class="form-select" id="' + id + '" name="' + esc(f.key) + '"' + req + '><option value="">Choose…</option>' + f.options.map(function (o) {
+                    return '<option value="' + attr(o) + '"' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>';
+                }).join('') + '</select>';
+            } else if (f.type === 'textarea') {
+                input = '<textarea class="form-control" id="' + id + '" name="' + esc(f.key) + '" maxlength="1000" rows="2"' + req + '>' + esc(val) + '</textarea>';
+            } else {
+                input = '<input class="form-control" id="' + id + '" type="' + f.type + '" name="' + esc(f.key) + '" value="' + attr(val) + '" placeholder="' + attr(f.placeholder) + '"' + (f.type === 'number' ? ' step="any"' : '') + (f.type === 'text' ? ' maxlength="255"' : '') + req + '>';
+            }
+            return '<div class="mb-3"><label class="form-label fw-semibold" for="' + id + '">' + esc(f.label) + (f.required ? ' <span class="text-danger">*</span>' : '') + '</label><div>' + input + '</div></div>';
+        }).join('');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('optionsModal')).show();
+    }
+    optionsForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var data = new FormData(optionsForm), custom = {}, missing = null;
+        optionsProduct.fields.forEach(function (f) {
+            var v = f.type === 'checkbox' ? data.getAll(f.key) : (data.get(f.key) || '').trim();
+            if (v.length) custom[f.key] = v; else if (f.required) missing = missing || f.label;
+        });
+        if (missing) { notify.error('Please choose ' + missing + '.'); return; }
+        bootstrap.Modal.getInstance(document.getElementById('optionsModal')).hide();
+        optionsDone(custom);
+    });
     function renderCart() {
         var box = document.getElementById('cartLines');
         box.innerHTML = cart.length ? '' : '<p class="text-muted small text-center my-3">The bill is empty.</p>';
@@ -169,13 +240,22 @@
             var row = document.createElement('div');
             row.className = 'cart-line';
             row.innerHTML = '<div><div class="fw-semibold small">' + esc(l.name) + '</div><div class="text-muted" style="font-size:.75rem;">' + l.stock + ' in stock</div>'
+                + Object.keys(l.custom).map(function (k) {
+                    var many = Array.isArray(l.custom[k]);
+                    return [].concat(l.custom[k]).map(function (v) { return '<input type="hidden" name="items[' + i + '][custom][' + attr(k) + ']' + (many ? '[]' : '') + '" value="' + attr(v) + '">'; }).join('');
+                }).join('')
+                + (l.product.fields.length ? '<div style="font-size:.75rem;">' + l.product.fields.filter(function (f) { return l.custom[f.key]; }).map(function (f) { return esc(f.label) + ': ' + esc([].concat(l.custom[f.key]).join(', ')); }).join(' · ')
+                    + ' <a href="#" class="edit-options">' + (Object.keys(l.custom).length ? 'Change' : 'Add options') + '</a></div>' : '')
                 + '<input type="hidden" name="items[' + i + '][product_id]" value="' + l.id + '"></div>'
                 + '<input class="form-control form-control-sm" type="number" min="1" max="' + l.stock + '" name="items[' + i + '][quantity]" value="' + l.qty + '">'
                 + '<input class="form-control form-control-sm price" type="number" step="0.01" min="0" name="items[' + i + '][unit_price]" value="' + l.price + '" title="Unit price">'
                 + '<button type="button" class="btn btn-sm btn-link text-danger p-0" title="Remove"><i class="bi bi-x-lg"></i></button>';
-            row.querySelector('[name$="[quantity]"]').addEventListener('input', function () { l.qty = Math.max(1, Math.min(l.stock, +this.value || 1)); totals(); });
+            row.querySelector('[name$="[quantity]"]').addEventListener('input', function () { l.qty = Math.max(1, Math.min(l.stock - qtyOf(l.id, l), Math.floor(+this.value) || 1)); totals(); });
             row.querySelector('[name$="[quantity]"]').addEventListener('change', function () { this.value = l.qty; });
-            row.querySelector('.price').addEventListener('input', function () { l.price = Math.max(0, +this.value || 0); totals(); });
+            row.querySelector('.price').addEventListener('input', function () { l.manual = true; l.price = Math.max(0, +this.value || 0); totals(); });
+            l.priceInput = row.querySelector('.price');
+            var edit = row.querySelector('.edit-options');
+            if (edit) edit.addEventListener('click', function (e) { e.preventDefault(); askOptions(l.product, l.custom, function (custom) { l.custom = custom; renderCart(); }); });
             row.querySelector('button').addEventListener('click', function () { cart.splice(i, 1); renderCart(); });
             box.appendChild(row);
         });
@@ -188,6 +268,7 @@
     paidInput.addEventListener('input', function () { paidTouched = true; totals(); });
     document.getElementById('discount').addEventListener('input', totals);
     function totals() {
+        applyPrices();
         var sub = cart.reduce(function (s, l) { return s + l.price * l.qty; }, 0);
         var disc = Math.min(sub, Math.max(0, +document.getElementById('discount').value || 0));
         var total = Math.max(0, sub - disc);
@@ -243,8 +324,9 @@
 
     document.getElementById('posForm').addEventListener('submit', function (e) {
         var total = cart.reduce(function (s, l) { return s + l.price * l.qty; }, 0) - (+document.getElementById('discount').value || 0);
-        if ((+paidInput.value || 0) < total && !select.value) {
-            e.preventDefault(); notify.error('Choose a customer for a credit sale, or enter the full amount paid.');
+        var typed = this.elements.customer_name.value.trim() && this.elements.customer_phone.value.trim();
+        if ((+paidInput.value || 0) < Math.round(total * 100) / 100 && !select.value && !typed) {
+            e.preventDefault(); notify.error('For a credit sale, choose a customer or enter their name and phone. Or enter the full amount paid.');
         }
     });
 

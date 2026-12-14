@@ -2,6 +2,7 @@
 
 namespace Modules\Shop\Support;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -70,6 +71,15 @@ class ProductOptions
         }
 
         return array_slice($fields, 0, self::MAX_FIELDS);
+    }
+
+    /** Category attributes the product's order form doesn't already ask for ("Color" = "Colour" = "colours"). */
+    public static function withoutFormFields(Collection $attributes, Product $product): Collection
+    {
+        $name  = fn ($label) => Str::singular(str_replace('colour', 'color', Str::slug((string) $label, '')));
+        $asked = collect($product->custom_fields ?? [])->map(fn ($f) => $name($f['label']));
+
+        return $attributes->reject(fn ($a) => $asked->contains($name($a->attribute_title)))->values();
     }
 
     public static function hasRequired(Product $product): bool

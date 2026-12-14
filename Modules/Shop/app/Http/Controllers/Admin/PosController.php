@@ -7,13 +7,16 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Modules\Shop\Models\Customer;
-use Modules\Shop\Models\CustomerTransaction;
 use Modules\Shop\Models\Order;
 use Modules\Shop\Models\OrderProduct;
 use Modules\Shop\Models\Product;
+use Modules\Shop\Support\CustomerAccount;
 use Modules\Shop\Support\Money;
+use Modules\Shop\Support\ProductOptions;
+use Modules\Shop\Support\ShopPlanLimits;
 use Modules\Shop\Support\ShopTenancy;
 
 /**
@@ -24,13 +27,15 @@ class PosController extends Controller
 {
     public function sell(): View
     {
-        $products = Product::with('productImage', 'purchaseOrderItems', 'stockOutLines', 'category')->orderBy('name')->get()
+        $products = Product::with('productImage', 'purchaseOrderItems', 'stockOutLines', 'category', 'productPricePerOrders')->orderBy('name')->get()
             ->map(fn (Product $p) => [
                 'id'       => $p->id,
                 'name'     => $p->name,
                 'sku'      => $p->sku,
                 'barcode'  => $p->barcode,
                 'price'    => (float) $p->price,
+                'tiers'    => $p->productPricePerOrders->map(fn ($t) => ['min' => (int) $t->min_qty, 'max' => $t->max_qty ? (int) $t->max_qty : null, 'price' => (float) $t->price])->values(),
+                'fields'   => $p->custom_fields ?? [],
                 'stock'    => $p->current_stock,
                 'unit'     => $p->unit,
                 'category' => $p->category?->title,
@@ -61,6 +66,7 @@ class PosController extends Controller
             'items.*.product_id' => ['required', Rule::exists('shop.products', 'id')->where('company_id', $shop)],
             'items.*.quantity'   => 'required|integer|min:1',
             'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.custom'     => 'nullable|array',
             'payment_method'     => ['required', Rule::in(array_keys(Order::POS_PAYMENT_METHODS))],
             'paid_amount'        => 'nullable|numeric|min:0',
             'discount'           => 'nullable|numeric|min:0',
@@ -71,14 +77,22 @@ class PosController extends Controller
             'transaction_code'   => 'nullable|string|max:100',
         ], ['items.required' => 'Add at least one product to the cart.']);
 
-        $subtotal   = collect($data['items'])->sum(fn ($i) => $i['unit_price'] * $i['quantity']);
+        $subtotal   = round(collect($data['items'])->sum(fn ($i) => $i['unit_price'] * $i['quantity']), 2);
         $discount   = min((float) ($data['discount'] ?? 0), $subtotal);
-        $grandTotal = max(0, $subtotal - $discount);
+        $grandTotal = max(0, round($subtotal - $discount, 2));
         $paidAmount = (float) ($data['paid_amount'] ?? 0);
 
-        // Credit sales need a customer, to know who owes the rest.
+        // Credit sales need a customer, to know who owes the rest: a saved one, or the name and phone typed on the bill.
+        $saveCustomer = false;
         if ($paidAmount < $grandTotal && empty($data['customer_id'])) {
-            return back()->withInput()->with('error', 'Select a customer for a credit sale (paid less than the total).');
+            if (blank($data['customer_name'] ?? null) || blank($data['customer_phone'] ?? null)) {
+                return back()->withInput()->with('error', 'For a credit sale (paid less than the total), choose a customer or enter their name and phone.');
+            }
+            $data['customer_id'] = Customer::where('phone_number', $data['customer_phone'])->value('id');
+            $saveCustomer        = ! $data['customer_id'];
+            if ($saveCustomer && ! ShopPlanLimits::canAdd(ShopTenancy::company(), 'customers')) {
+                return back()->withInput()->with('error', ShopPlanLimits::message(ShopTenancy::company(), 'customers'));
+            }
         }
 
         // Not more than what is in stock (same product in several lines counts together).
@@ -92,8 +106,24 @@ class PosController extends Controller
             }
         }
 
-        $order = DB::connection('shop')->transaction(function () use ($data, $subtotal, $discount, $grandTotal, $paidAmount, $request) {
-            $customer      = ! empty($data['customer_id']) ? Customer::lockForUpdate()->find($data['customer_id']) : null;
+        // Answers to each product's order form (colour, size...), same rules as in the online store.
+        foreach ($data['items'] as $i => $item) {
+            try {
+                $data['items'][$i]['options'] = ProductOptions::fromCustomerInput($products[$item['product_id']], (array) ($item['custom'] ?? []));
+            } catch (ValidationException $e) {
+                return back()->withInput()->with('error', $products[$item['product_id']]->name.': '.$e->getMessage());
+            }
+        }
+
+        $order = DB::connection('shop')->transaction(function () use ($saveCustomer, $data, $subtotal, $discount, $grandTotal, $paidAmount, $request) {
+            $customer      = ! empty($data['customer_id']) ? Customer::find($data['customer_id']) : null;
+            if ($saveCustomer) {
+                $customer = Customer::create([
+                    'first_name'   => $data['customer_name'],
+                    'phone_number' => $data['customer_phone'],
+                    'address_one'  => $data['customer_address'] ?? null,
+                ]);
+            }
             $paymentStatus = $paidAmount >= $grandTotal ? 'paid' : 'credit';
 
             $order = Order::create([
@@ -120,31 +150,21 @@ class PosController extends Controller
                     'product_id'            => $item['product_id'],
                     'unit_price'            => $item['unit_price'],
                     'quantity'              => $item['quantity'],
-                    'attribute_description' => [],
+                    'attribute_description' => $item['options'],
                 ]);
             }
 
             // Unpaid part goes on the customer's account (negative balance = owes the shop).
             if ($paymentStatus === 'credit' && $customer) {
-                $creditDue = $grandTotal - $paidAmount;
-                $customer->balance = (float) $customer->balance - $creditDue;
-                $customer->save();
-
-                CustomerTransaction::create([
-                    'customer_id'   => $customer->id,
-                    'order_id'      => $order->id,
-                    'type'          => 'credit',
-                    'amount'        => -$creditDue,
-                    'balance_after' => $customer->balance,
-                    'description'   => 'Credit from POS sale #'.$order->order_number,
-                ]);
+                CustomerAccount::post($customer->id, 'credit', -round($grandTotal - $paidAmount, 2), 'Credit from POS sale #'.$order->order_number, $order->id);
+                $order->refresh(); // an advance on the account may have paid some of it
             }
 
             return $order;
         });
 
         $message = $order->payment_status === 'credit'
-            ? 'Sale completed. '.Money::format($order->due_amount).' added to the customer\'s credit.'
+            ? 'Sale completed. '.Money::format($order->due_amount).' added to the credit of '.$order->customer->full_name.'.'
             : 'Sale completed.';
 
         return redirect()->route('shop.admin.product.invoice', $order)->with('success', $message);

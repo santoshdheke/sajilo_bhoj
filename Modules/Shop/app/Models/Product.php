@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Shop\Models\Concerns\BelongsToShop;
+use Modules\Shop\Support\LocalTime;
 
 /**
  * Stock is not stored: stock in = purchased quantity, stock out = sold quantity
@@ -61,8 +62,18 @@ class Product extends Model
 
     public function getCurrentStockAttribute(): int { return max(0, $this->stock_in - $this->stock_out); }
     public function getIsLowStockAttribute(): bool { return $this->stock_in > 0 && $this->current_stock <= $this->minimum_stock; }
-    public function getIsExpiredAttribute(): bool { return $this->expiry_date && $this->expiry_date->isPast(); }
-    public function getIsExpiringSoonAttribute(): bool { return $this->expiry_date && ! $this->is_expired && $this->expiry_date->diffInDays(now(), true) <= 30; }
+    public function getIsExpiredAttribute(): bool { return $this->expiry_date && $this->expiry_date->toDateString() <= LocalTime::today(); }
+    public function getIsExpiringSoonAttribute(): bool { return $this->expiry_date && ! $this->is_expired && $this->expiry_date->toDateString() <= LocalTime::now()->addDays(30)->toDateString(); }
+
+    /** Price of one piece when buying $quantity: the matching quantity tier ("10–50 pcs: Rs. 1,000"), else the normal price. */
+    public function priceFor(int $quantity): float
+    {
+        $tier = $this->productPricePerOrders
+            ->filter(fn (ProductPrice $t) => $quantity >= $t->min_qty && (! $t->max_qty || $quantity <= $t->max_qty))
+            ->sortByDesc('min_qty')->first();
+
+        return (float) ($tier?->price ?? $this->price);
+    }
 
     public function getProfitMarginAttribute(): ?float
     {

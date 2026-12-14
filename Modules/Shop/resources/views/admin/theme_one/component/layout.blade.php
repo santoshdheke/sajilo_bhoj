@@ -73,6 +73,11 @@
             <a class="nav-link{{ $is('shop.admin.offer.*') }}" href="{{ route('shop.admin.offer.index') }}"><i class="bi bi-gift"></i> Special offers</a>
             <a class="nav-link{{ $is('shop.admin.section.*') }}" href="{{ route('shop.admin.section.index') }}"><i class="bi bi-layout-text-window"></i> Home sections</a>
 
+            <div class="section-title">Website</div>
+            <a class="nav-link{{ $is('shop.admin.blog.*') }}" href="{{ route('shop.admin.blog.index') }}"><i class="bi bi-journal-richtext"></i> Blogs</a>
+            @php($unreadMessages = \Modules\Shop\Models\ContactMessage::whereNull('read_at')->count())
+            <a class="nav-link{{ $is('shop.admin.message.*') }}" href="{{ route('shop.admin.message.index') }}"><i class="bi bi-envelope"></i> Messages @if ($unreadMessages)<span class="badge">{{ $unreadMessages }}</span>@endif</a>
+
             <div class="section-title">Stock</div>
             <a class="nav-link{{ $is('shop.admin.inventory.*') }}" href="{{ route('shop.admin.inventory.index') }}"><i class="bi bi-box-seam"></i> Inventory</a>
             <a class="nav-link{{ $is('shop.admin.supplier.purchases', 'shop.admin.supplier.purchase.*') }}" href="{{ route('shop.admin.supplier.purchases') }}"><i class="bi bi-cart-plus"></i> Purchases</a>

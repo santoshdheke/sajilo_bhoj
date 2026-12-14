@@ -38,7 +38,7 @@
                 <i class="bi bi-clock"></i>
                 <span>
                 @if ($trialing)
-                    Free trial · {{ $sub->trialDaysLeft() }} days left until {{ $sub->trial_ends_at->format('d M Y') }}. Your balance is used after that.
+                    Free trial · {{ $sub->trialDaysLeft() }} days left until {{ \Modules\Shop\Support\LocalTime::format($sub->trial_ends_at, 'd M Y') }}. Your balance is used after that.
                 @elseif ($expired)
                     Balance and credit are used up. Top up to keep running.
                 @elseif ((float) $company->balance < 0)
@@ -75,7 +75,7 @@
                     <span class="ic {{ $tx->type }}"><i class="bi {{ $txIcon }}"></i></span>
                     <div style="min-width:0;">
                         <div class="t">{{ $txTitle }}</div>
-                        <div class="m">{{ $tx->created_at->format('d M Y, h:i A') }} · {{ $tx->note }} · balance: Nrs {{ number_format((float) $tx->balance_after, 2) }}</div>
+                        <div class="m">{{ \Modules\Shop\Support\LocalTime::format($tx->created_at, 'd M Y, h:i A') }} · {{ $tx->note }} · balance: Nrs {{ number_format((float) $tx->balance_after, 2) }}</div>
                     </div>
                     <div class="amt {{ $tx->type }}">{{ $tx->type === 'charge' ? '−' : '+' }}Nrs {{ number_format((float) $tx->amount, 2) }}</div>
                 </div>

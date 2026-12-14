@@ -8,7 +8,7 @@
                     <div class="col-12"><label class="form-label fw-semibold">Store name <span class="text-danger">*</span></label>
                         <input class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name', $company->name) }}" required maxlength="255"></div>
                     <div class="col-12"><label class="form-label fw-semibold">About the store</label>
-                        <textarea class="form-control" name="about_us" rows="3" maxlength="2000" placeholder="Shown in the storefront footer">{{ old('about_us', $settings->about_us) }}</textarea></div>
+                        <textarea class="form-control" name="about_us" rows="5" maxlength="2000" placeholder="Shown on the About page and in the storefront footer">{{ old('about_us', $settings->about_us) }}</textarea></div>
                     <div class="col-md-6"><label class="form-label fw-semibold">VAT / PAN number</label>
                         <input class="form-control" name="vat_number" value="{{ old('vat_number', $settings->vat_number) }}" maxlength="50"></div>
                     <div class="col-md-6"><label class="form-label fw-semibold">Default tax rate (%)</label>

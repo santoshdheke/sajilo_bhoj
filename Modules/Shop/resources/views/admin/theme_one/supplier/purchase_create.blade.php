@@ -41,7 +41,7 @@
                         </select>
                         <div class="form-text"><a href="{{ route('shop.admin.supplier.index') }}">Add a supplier</a></div></div>
                     <div class="col-12"><label class="form-label fw-semibold">Date</label>
-                        <input class="form-control" type="date" name="order_date" value="{{ old('order_date', now()->toDateString()) }}"></div>
+                        <input class="form-control" type="date" name="order_date" value="{{ old('order_date', \Modules\Shop\Support\LocalTime::today()) }}"></div>
                     <div class="col-6"><label class="form-label fw-semibold">Tax (Rs.)</label>
                         <input class="form-control" type="number" step="0.01" min="0" name="tax_amount" id="tax" value="{{ old('tax_amount', 0) }}"></div>
                     <div class="col-6"><label class="form-label fw-semibold">Discount (Rs.)</label>

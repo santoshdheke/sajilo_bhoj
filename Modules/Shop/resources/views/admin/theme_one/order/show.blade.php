@@ -4,13 +4,37 @@
 @php($rs = fn ($v) => \Modules\Shop\Support\Money::format($v))
 
 @section('content')
+@if ($order->order_status !== 'cancelled' && $order->received_amount > 0)
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="POST" action="{{ route('shop.admin.order.status.update', [$order, 'cancelled']) }}">
+            @csrf
+            <div class="modal-header"><h5 class="modal-title"><i class="bi bi-x-circle me-2"></i>Cancel {{ $order->order_number_format }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p>Its items go back into stock{{ $order->due_amount > 0 && $order->payment_status === 'credit' ? ' and the '.$rs($order->due_amount).' still due is taken off the customer\'s credit' : '' }}. The customer has paid <strong>{{ $rs($order->received_amount) }}</strong>. What happens to it?</p>
+                <div class="form-check mb-2"><input class="form-check-input" type="radio" name="refund" value="cash" id="refundCash" checked>
+                    <label class="form-check-label" for="refundCash">Give it back to the customer</label></div>
+                @if ($order->customer)
+                    <div class="form-check"><input class="form-check-input" type="radio" name="refund" value="account" id="refundAccount">
+                        <label class="form-check-label" for="refundAccount">Keep it on {{ $order->customer->full_name }}'s account as an advance</label></div>
+                @endif
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep the order</button>
+                <button class="btn btn-danger">Cancel order</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
 <div class="page-head mb-4">
     <div class="page-title mb-0"><h2>{{ $order->order_number_format }}</h2>
-        <p>{{ $order->created_at->format('j M Y, g:i A') }} · {{ $order->sale_type === 'pos' ? 'Counter sale' : 'Online order' }}{{ $order->user ? ' by '.$order->user->name : '' }}</p></div>
+        <p>{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'j M Y, g:i A') }} · {{ $order->sale_type === 'pos' ? 'Counter sale' : 'Online order' }}{{ $order->user ? ' by '.$order->user->name : '' }}</p></div>
     <div class="d-flex gap-2 flex-wrap">
         <a class="btn btn-outline-primary btn-sm" href="{{ route('shop.admin.order.index') }}"><i class="bi bi-arrow-left me-1"></i>Orders</a>
         <a class="btn btn-outline-primary btn-sm" href="{{ route('shop.admin.product.invoice', $order) }}"><i class="bi bi-printer me-1"></i>Invoice</a>
-        @if (! in_array($order->payment_status, ['paid', 'credit']))
+        @if ($order->order_status !== 'cancelled' && in_array($order->payment_status, ['pending', 'failed']))
             <form method="POST" action="{{ route('shop.admin.order.verify_payment', $order) }}" data-confirm="Mark this order as paid?">@csrf
                 <button class="btn btn-success btn-sm"><i class="bi bi-check2-circle me-1"></i>Verify payment</button></form>
         @endif
@@ -18,7 +42,9 @@
             <form method="POST" action="{{ route('shop.admin.order.status.update', [$order, 'delivered']) }}">@csrf
                 <button class="btn btn-primary btn-sm"><i class="bi bi-truck me-1"></i>Mark delivered</button></form>
         @endif
-        @if ($order->order_status !== 'cancelled')
+        @if ($order->order_status !== 'cancelled' && $order->received_amount > 0)
+            <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+        @elseif ($order->order_status !== 'cancelled')
             <form method="POST" action="{{ route('shop.admin.order.status.update', [$order, 'cancelled']) }}" data-confirm="Cancel this order? Its items go back into stock.">@csrf
                 <button class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle me-1"></i>Cancel</button></form>
         @endif
@@ -60,6 +86,8 @@
                 <div class="d-flex justify-content-between"><span class="text-muted">Discount</span><span class="money">- {{ $rs($order->discount) }}</span></div>
                 <div class="d-flex justify-content-between fw-bold border-top mt-2 pt-2"><span>Total</span><span class="money">{{ $rs($order->grand_total) }}</span></div>
                 <div class="d-flex justify-content-between"><span class="text-muted">Paid</span><span class="money">{{ $rs($order->paid_amount) }}</span></div>
+                @if ($order->account_paid > 0)<div class="text-muted small text-end">{{ $rs($order->account_paid) }} of it from the customer's account</div>@endif
+                @if ($order->refunded_amount > 0)<div class="d-flex justify-content-between"><span class="text-muted">{{ $order->refund_method === 'account' ? 'Kept as advance' : 'Refunded' }}</span><span class="money">- {{ $rs($order->refunded_amount) }}</span></div>@endif
                 @if ($order->due_amount > 0)<div class="d-flex justify-content-between text-danger fw-semibold"><span>Due</span><span class="money">{{ $rs($order->due_amount) }}</span></div>@endif
             </div>
         </div>

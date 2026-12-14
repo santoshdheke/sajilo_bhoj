@@ -47,7 +47,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <div>
                 <div style="font-size:16px;font-weight:700;color:var(--dark);">{{ $order->order_number_format ?? ('Order #'.$order->order_number) }}</div>
-                <div style="font-size:12px;color:var(--muted);">{{ optional($order->created_at)->format('d M Y, h:i A') }}</div>
+                <div style="font-size:12px;color:var(--muted);">{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'd M Y, h:i A') }}</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <span class="eh-badge" style="padding:5px 14px;font-size:12px;font-weight:700;{{ is_string($osBadge) && str_contains($osBadge,'background') ? $osBadge : '' }}">

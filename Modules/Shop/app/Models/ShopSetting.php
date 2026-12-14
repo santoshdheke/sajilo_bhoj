@@ -79,6 +79,12 @@ class ShopSetting extends Model
         return filled($this->$key) ? $this->$key : str_replace(':shop', $shopName, self::POLICIES[$key][2]);
     }
 
+    /** The About page's text: the shop's own, or a short default with the shop name. */
+    public function about(string $shopName): string
+    {
+        return $this->about_us ?: "Welcome to {$shopName}. Browse our products online, order in a few clicks, and contact us any time if you have a question.";
+    }
+
     /** Filled social links: platform => [url, label, icon]. */
     public function socialLinks(): array
     {

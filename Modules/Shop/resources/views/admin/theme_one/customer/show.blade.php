@@ -69,7 +69,7 @@
                         <tbody>
                             @forelse ($transactions as $t)
                                 <tr>
-                                    <td class="text-muted small">{{ $t->created_at->format('j M Y, g:i A') }}</td>
+                                    <td class="text-muted small">{{ \Modules\Shop\Support\LocalTime::format($t->created_at, 'j M Y, g:i A') }}</td>
                                     <td><span class="pill {{ $t->amount < 0 ? 'pill-amber' : 'pill-green' }}">{{ ucfirst($t->type) }}</span></td>
                                     <td>{{ $t->description }}@if ($t->reference)<div class="text-muted small">Ref: {{ $t->reference }}</div>@endif</td>
                                     <td class="text-end money {{ $t->amount < 0 ? 'text-danger' : 'text-success' }}">{{ $t->amount < 0 ? '-' : '+' }} {{ $rs(abs($t->amount)) }}</td>
@@ -94,7 +94,7 @@
                             @forelse ($orders as $order)
                                 <tr>
                                     <td><a class="fw-semibold text-decoration-none" href="{{ route('shop.admin.order.show', $order) }}">{{ $order->order_number_format }}</a></td>
-                                    <td class="text-muted small">{{ $order->created_at->format('j M Y') }}</td>
+                                    <td class="text-muted small">{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'j M Y') }}</td>
                                     <td class="text-end money">{{ $rs($order->grand_total) }}</td>
                                     <td>@include('shop::admin.theme_one.order._payment-pill')</td>
                                 </tr>

@@ -127,7 +127,7 @@
         {{-- Special offer --}}
         <div class="col-lg-2 d-none d-lg-block">
             <div class="card h-100 border-0 shadow-sm rounded-2 overflow-hidden sf-offer">
-                <div class="card-header bg-brand border-0 small fw-semibold py-3"><i class="bi bi-star-fill me-2"></i>Special Offer</div>
+                <div class="card-header bg-brand border-0 small fw-semibold"><i class="bi bi-star-fill me-2"></i>Special Offer</div>
                 @if ($specialOffers->isNotEmpty())
                     <div id="offerCarousel" class="carousel slide flex-grow-1" data-bs-ride="carousel" data-bs-interval="4000">
                         <div class="carousel-inner h-100">

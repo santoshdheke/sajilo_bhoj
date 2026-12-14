@@ -259,28 +259,32 @@
 
             {{-- Offers --}}
             <li class="nav-item">
-                <a class="nav-link px-3" href="#">
+                <a class="nav-link px-3 {{ request()->routeIs('shop.front.offers') ? 'active' : '' }}"
+                   href="{{ route('shop.front.offers') }}">
                     <i class="bi bi-tags-fill me-1"></i> Offers
                 </a>
             </li>
 
             {{-- Blogs --}}
             <li class="nav-item">
-                <a class="nav-link px-3" href="#">
+                <a class="nav-link px-3 {{ request()->routeIs('shop.front.blogs', 'shop.front.blog') ? 'active' : '' }}"
+                   href="{{ route('shop.front.blogs') }}">
                     <i class="bi bi-journal-richtext me-1"></i> Blogs
                 </a>
             </li>
 
             {{-- About --}}
             <li class="nav-item">
-                <a class="nav-link px-3" href="#">
+                <a class="nav-link px-3 {{ request()->routeIs('shop.front.about') ? 'active' : '' }}"
+                   href="{{ route('shop.front.about') }}">
                     <i class="bi bi-info-circle-fill me-1"></i> About
                 </a>
             </li>
 
             {{-- Contact --}}
             <li class="nav-item">
-                <a class="nav-link px-3" href="#">
+                <a class="nav-link px-3 {{ request()->routeIs('shop.front.contact') ? 'active' : '' }}"
+                   href="{{ route('shop.front.contact') }}">
                     <i class="bi bi-telephone-fill me-1"></i> Contact
                 </a>
             </li>
@@ -304,6 +308,11 @@
                 <a href="{{ route('shop.front.category', $cat->slug) }}" class="list-group-item list-group-item-action"><i class="bi {{ $cat->icon }} me-2 text-brand"></i>{{ $cat->title }}</a>
             @endforeach
             <a href="{{ route('shop.front.store') }}" class="list-group-item list-group-item-action"><i class="bi bi-grid me-2 text-brand"></i>All Products</a>
+            <div class="list-group-item small text-uppercase text-muted fw-semibold bg-light">Pages</div>
+            <a href="{{ route('shop.front.offers') }}" class="list-group-item list-group-item-action"><i class="bi bi-tags me-2 text-brand"></i>Offers</a>
+            <a href="{{ route('shop.front.blogs') }}" class="list-group-item list-group-item-action"><i class="bi bi-journal-richtext me-2 text-brand"></i>Blogs</a>
+            <a href="{{ route('shop.front.about') }}" class="list-group-item list-group-item-action"><i class="bi bi-info-circle me-2 text-brand"></i>About Us</a>
+            <a href="{{ route('shop.front.contact') }}" class="list-group-item list-group-item-action"><i class="bi bi-telephone me-2 text-brand"></i>Contact Us</a>
             <div class="list-group-item small text-uppercase text-muted fw-semibold bg-light">Account</div>
             @if ($customer)
                 <a href="{{ route('shop.front.account.profile') }}" class="list-group-item list-group-item-action"><i class="bi bi-person me-2"></i>My Profile</a>
@@ -353,7 +362,7 @@
                         @endif
                         <span class="fs-4 fw-bold text-white">{{ implode(' ', $nameWords) }} @if ($nameLast)<span class="text-brand">{{ $nameLast }}</span>@endif</span>
                     </a>
-                    <p class="small text-white-75 mb-3">{{ $settings->about_us ?: $shop->name.' — your trusted online store'.($shop->address ? ', '.$shop->address : '').'.' }}</p>
+                    <p class="small text-white-75 mb-3">{{ Str::limit((string) $settings->about_us, 220) ?: $shop->name.' — your trusted online store'.($shop->address ? ', '.$shop->address : '').'.' }}</p>
                     @if ($socialLinks)
                         <div class="d-flex align-items-center gap-3 fs-5">
                             @foreach ($socialLinks as $platform => $link)

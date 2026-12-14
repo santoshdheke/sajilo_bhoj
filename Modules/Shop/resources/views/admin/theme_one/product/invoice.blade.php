@@ -33,7 +33,8 @@
         <div class="text-end">
             <div class="text-uppercase text-muted small fw-semibold">Invoice</div>
             <div class="fw-bold">{{ $order->order_number_format }}</div>
-            <div class="text-muted small">{{ $order->created_at->format('j M Y, g:i A') }}</div>
+            @if ($order->order_status === 'cancelled')<div class="text-danger fw-semibold small">CANCELLED</div>@endif
+            <div class="text-muted small">{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'j M Y, g:i A') }}</div>
         </div>
     </div>
 
@@ -72,9 +73,10 @@
         @if ($order->discount > 0)<div class="d-flex justify-content-between"><span class="text-muted">Discount</span><span class="money">- {{ $rs($order->discount) }}</span></div>@endif
         <div class="d-flex justify-content-between fw-bold fs-5 border-top mt-2 pt-2"><span>Total</span><span class="money">{{ $rs($order->grand_total) }}</span></div>
         <div class="d-flex justify-content-between"><span class="text-muted">Paid</span><span class="money">{{ $rs($order->paid_amount) }}</span></div>
+        @if ($order->refunded_amount > 0)<div class="d-flex justify-content-between"><span class="text-muted">{{ $order->refund_method === 'account' ? 'Kept as advance' : 'Refunded' }}</span><span class="money">- {{ $rs($order->refunded_amount) }}</span></div>@endif
         @if ($order->due_amount > 0)
             <div class="d-flex justify-content-between text-danger fw-semibold"><span>Credit (due)</span><span class="money">{{ $rs($order->due_amount) }}</span></div>
-        @elseif ($order->change_amount > 0)
+        @elseif ($order->change_amount > 0 && $order->order_status !== 'cancelled')
             <div class="d-flex justify-content-between text-success"><span>Change</span><span class="money">{{ $rs($order->change_amount) }}</span></div>
         @endif
     </div>

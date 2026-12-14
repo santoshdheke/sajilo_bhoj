@@ -70,7 +70,7 @@
                         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:12px;">
                             <div>
                                 <div style="font-size:14px;font-weight:700;">{{ $order->order_number_format ?? ('Order #'.$order->order_number) }}</div>
-                                <div style="font-size:12px;color:var(--muted);">{{ optional($order->created_at)->format('d M Y') }}</div>
+                                <div style="font-size:12px;color:var(--muted);">{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'd M Y') }}</div>
                             </div>
                             <div style="display:flex;align-items:center;gap:8px;">
                                 <span class="eh-badge" style="padding:4px 12px;font-size:12px;font-weight:700;{{ $oColor }}">{{ ucfirst($os) }}</span>

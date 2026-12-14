@@ -66,7 +66,7 @@
                                         <div class="d-flex gap-1">
                                             <button type="button" class="tbl-action edit" title="Edit" data-url="{{ route('shop.admin.brand.update', $brand) }}"
                                                 data-name="{{ $brand->name }}" data-slug="{{ $brand->slug }}" data-status="{{ (int) $brand->status }}"><i class="bi bi-pencil"></i></button>
-                                            <form action="{{ route('shop.admin.brand.destroy', $brand) }}" method="POST" data-confirm="Delete brand &quot;{{ $brand->name }}&quot;? Its products stay, without a brand.">
+                                            <form action="{{ route('shop.admin.brand.destroy', $brand) }}" method="POST" data-confirm="Delete brand &quot;{{ $brand->name }}&quot;?">
                                                 @csrf @method('DELETE')<button class="tbl-action del" title="Delete"><i class="bi bi-trash"></i></button>
                                             </form>
                                         </div>

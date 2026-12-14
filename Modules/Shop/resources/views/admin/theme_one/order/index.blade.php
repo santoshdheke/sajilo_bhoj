@@ -38,7 +38,7 @@
                     @forelse ($orders as $order)
                         <tr>
                             <td><span class="fw-semibold">{{ $order->order_number_format }}</span>
-                                <div class="text-muted small">{{ $order->created_at->format('j M Y, g:i A') }} · {{ strtoupper($order->sale_type) }}</div></td>
+                                <div class="text-muted small">{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'j M Y, g:i A') }} · {{ strtoupper($order->sale_type) }}</div></td>
                             <td>{{ $order->full_name ?: 'Walk-in' }}<div class="text-muted small">{{ $order->phone_number }}</div></td>
                             <td class="text-center">{{ $order->order_products_count }}</td>
                             <td class="text-end money fw-semibold">{{ $rs($order->grand_total) }}</td>

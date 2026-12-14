@@ -79,7 +79,7 @@
                                     {{ $order->order_number_format }}
                                 </div>
                                 <div style="font-size:12px;color:#9ca3af;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                                    <span><i class="fas fa-calendar-alt" style="margin-right:4px;"></i>{{ optional($order->created_at)->format('d M Y') ?? '—' }}</span>
+                                    <span><i class="fas fa-calendar-alt" style="margin-right:4px;"></i>{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'd M Y') ?: '—' }}</span>
                                     <span><i class="fas fa-box" style="margin-right:4px;"></i>{{ count($order->orderProduces) }} item{{ count($order->orderProduces) != 1 ? 's' : '' }}</span>
                                 </div>
                             </div>

@@ -6,11 +6,10 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Modules\Shop\Models\Customer;
-use Modules\Shop\Models\CustomerTransaction;
 use Modules\Shop\Models\Order;
+use Modules\Shop\Support\CustomerAccount;
 use Modules\Shop\Support\Money;
 use Modules\Shop\Support\ShopPlanLimits;
 use Modules\Shop\Support\ShopTenancy;
@@ -114,20 +113,8 @@ class CustomerController extends Controller
             'reference'   => 'nullable|string|max:100',
         ]);
 
-        DB::connection('shop')->transaction(function () use ($customer, $data) {
-            $customer = Customer::lockForUpdate()->find($customer->id);
-            $customer->balance = (float) $customer->balance + (float) $data['amount'];
-            $customer->save();
-
-            CustomerTransaction::create([
-                'customer_id'   => $customer->id,
-                'type'          => 'payment',
-                'amount'        => $data['amount'],
-                'balance_after' => $customer->balance,
-                'description'   => ($data['description'] ?? null) ?: 'Payment received',
-                'reference'     => $data['reference'] ?? null,
-            ]);
-        });
+        CustomerAccount::post($customer->id, 'payment', (float) $data['amount'],
+            ($data['description'] ?? null) ?: 'Payment received', reference: $data['reference'] ?? null);
 
         return back()->with('success', 'Payment of '.Money::format($data['amount']).' recorded.');
     }

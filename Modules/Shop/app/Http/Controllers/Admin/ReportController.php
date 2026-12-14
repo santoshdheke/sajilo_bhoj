@@ -10,6 +10,7 @@ use Illuminate\View\View;
 use Modules\Shop\Models\Expense;
 use Modules\Shop\Models\Order;
 use Modules\Shop\Models\Product;
+use Modules\Shop\Support\LocalTime;
 
 /** Sales, stock and profit reports, and the expense book (multiple_pasal's ReportController). */
 class ReportController extends Controller
@@ -18,7 +19,7 @@ class ReportController extends Controller
     {
         [$from, $to] = $this->range($request);
 
-        $orders = Order::whereBetween('created_at', [$from, $to])->where('order_status', '!=', 'cancelled')
+        $orders = Order::whereBetween('created_at', LocalTime::utc($from, $to))->where('order_status', '!=', 'cancelled')
             ->withCount('orderProducts')->latest()->get();
 
         return view('shop::admin.theme_one.report.sales', [
@@ -27,8 +28,9 @@ class ReportController extends Controller
             'totalTax'         => $orders->sum('tax_amount'),
             'totalDiscount'    => $orders->sum('discount'),
             'orderCount'       => $orders->count(),
-            'dailySales'       => $orders->groupBy(fn ($o) => $o->created_at->format('Y-m-d'))->map(fn ($g) => $g->sum('grand_total'))->sortKeys(),
-            'paymentBreakdown' => $orders->groupBy('payment_method_label')->map(fn ($g) => $g->sum('grand_total')),
+            'dailySales'       => $orders->groupBy(fn ($o) => LocalTime::format($o->created_at, 'Y-m-d'))->map(fn ($g) => $g->sum('grand_total'))->sortKeys(),
+            'paymentBreakdown' => $orders->flatMap(fn ($o) => collect($o->paymentSplit())->map(fn ($amount, $label) => compact('label', 'amount'))->values())
+                ->groupBy('label')->map(fn ($g) => $g->sum('amount'))->sortDesc(),
             'from'             => $from,
             'to'               => $to,
         ]);
@@ -53,11 +55,11 @@ class ReportController extends Controller
     {
         [$from, $to] = $this->range($request);
 
-        $orders = Order::whereBetween('created_at', [$from, $to])->where('order_status', '!=', 'cancelled')
+        $orders = Order::whereBetween('created_at', LocalTime::utc($from, $to))->where('order_status', '!=', 'cancelled')
             ->with('orderProducts.product')->get();
 
         $revenue = $orders->sum('grand_total');
-        $cogs    = $orders->sum(fn ($o) => $o->orderProducts->sum(fn ($op) => (float) ($op->product->cost_price ?? 0) * $op->quantity));
+        $cogs    = $orders->sum(fn ($o) => $o->orderProducts->sum('line_cost'));
 
         $expenseQuery = fn () => Expense::whereBetween('expense_date', [$from->toDateString(), $to->toDateString()]);
         $expenses     = (float) $expenseQuery()->sum('amount');
@@ -79,7 +81,7 @@ class ReportController extends Controller
     {
         return view('shop::admin.theme_one.report.expenses', [
             'expenses'   => Expense::latest('expense_date')->latest('id')->paginate(20),
-            'monthTotal' => Expense::whereMonth('expense_date', now()->month)->whereYear('expense_date', now()->year)->sum('amount'),
+            'monthTotal' => Expense::whereMonth('expense_date', LocalTime::now()->month)->whereYear('expense_date', LocalTime::now()->year)->sum('amount'),
             'categories' => Expense::CATEGORIES,
         ]);
     }
@@ -104,11 +106,11 @@ class ReportController extends Controller
         return back()->with('success', 'Expense deleted.');
     }
 
-    /** ?from=&to= (default: this month so far). */
+    /** ?from=&to= (default: this month so far), in local time. */
     private function range(Request $request): array
     {
-        $from = $request->from ? Carbon::parse($request->from)->startOfDay() : now()->startOfMonth();
-        $to   = $request->to ? Carbon::parse($request->to)->endOfDay() : now()->endOfDay();
+        $from = $request->from ? Carbon::parse($request->from, LocalTime::zone())->startOfDay() : LocalTime::now()->startOfMonth();
+        $to   = $request->to ? Carbon::parse($request->to, LocalTime::zone())->endOfDay() : LocalTime::now()->endOfDay();
 
         return [$from, $to];
     }

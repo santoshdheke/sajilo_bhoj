@@ -58,7 +58,7 @@
                     @forelse ($orders as $order)
                         <tr>
                             <td><a class="fw-semibold text-decoration-none" href="{{ route('shop.admin.order.show', $order) }}">{{ $order->order_number_format }}</a></td>
-                            <td class="text-muted small">{{ $order->created_at->format('j M Y, g:i A') }}</td>
+                            <td class="text-muted small">{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'j M Y, g:i A') }}</td>
                             <td>{{ $order->full_name ?: 'Walk-in' }}</td>
                             <td class="text-center">{{ $order->order_products_count }}</td>
                             <td class="text-end money fw-semibold">{{ $rs($order->grand_total) }}</td>

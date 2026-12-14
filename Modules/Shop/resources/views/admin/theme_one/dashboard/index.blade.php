@@ -7,7 +7,7 @@
 <div class="page-head mb-4">
     <div class="page-title mb-0">
         <h2>Dashboard</h2>
-        <p>{{ now()->format('l, j F Y') }} — here is how your shop is doing.</p>
+        <p>{{ \Modules\Shop\Support\LocalTime::now()->format('l, j F Y') }} — here is how your shop is doing.</p>
     </div>
     <div class="d-flex gap-2">
         <a class="btn btn-outline-primary btn-sm" href="{{ route('shop.admin.supplier.purchase.create') }}"><i class="bi bi-cart-plus me-1"></i>Add stock</a>

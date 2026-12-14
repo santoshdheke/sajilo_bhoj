@@ -25,7 +25,7 @@
 </div>
 
 <div class="page-head mb-4">
-    <div class="page-title mb-0"><h2>Special offers</h2><p>Offer slides beside the home banner in the "Market" store design.</p></div>
+    <div class="page-title mb-0"><h2>Special offers</h2><p>Shown on the store's Offers page, and beside the home banner in the "Market" store design.</p></div>
 </div>
 
 <div class="row g-4">

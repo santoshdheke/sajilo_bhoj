@@ -173,7 +173,7 @@
                 <div class="od-card-icon"><i class="fas fa-receipt"></i></div>
                 <div>
                     <div class="od-card-title">{{ $order->order_number_format ?? 'Order' }}</div>
-                    <div style="font-size:12px;color:#9ca3af;margin-top:1px;">{{ optional($order->created_at)->format('d M Y, h:i A') }}</div>
+                    <div style="font-size:12px;color:#9ca3af;margin-top:1px;">{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'd M Y, h:i A') }}</div>
                 </div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">

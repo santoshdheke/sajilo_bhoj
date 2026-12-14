@@ -634,6 +634,10 @@
                 <a href="{{ route('shop.front.category', $cat->slug) }}">{{ $cat->title }}</a>
             @endforeach
             <a href="{{ route('shop.front.store') }}">All Products</a>
+            <a href="{{ route('shop.front.offers') }}">Offers</a>
+            <a href="{{ route('shop.front.blogs') }}">Blogs</a>
+            <a href="{{ route('shop.front.about') }}">About Us</a>
+            <a href="{{ route('shop.front.contact') }}">Contact Us</a>
             @if (auth('shop_customer')->check())
                     <a href="{{ route('shop.front.account.profile') }}">My Profile</a>
                     <a href="{{ route('shop.front.account.orders', ['order-status' => 'pending']) }}">Orders</a>
@@ -676,6 +680,17 @@
                     @foreach (Modules\Shop\Models\Category::where('parent_id', 0)->take(4)->get() as $cat)
                         <a href="{{ route('shop.front.category', $cat->slug) }}">{{ $cat->title }}</a>
                     @endforeach
+                    <div class="h-nav-item has-drop">
+                        <a href="{{ route('shop.front.about') }}">
+                            More <i class="fas fa-chevron-down caret"></i>
+                        </a>
+                        <div class="drop-menu">
+                            <a href="{{ route('shop.front.offers') }}">Offers</a>
+                            <a href="{{ route('shop.front.blogs') }}">Blogs</a>
+                            <a href="{{ route('shop.front.about') }}">About Us</a>
+                            <a href="{{ route('shop.front.contact') }}">Contact Us</a>
+                        </div>
+                    </div>
                 </nav>
 
                 <div class="h-actions">
@@ -722,13 +737,13 @@
                                         <img src="{{ $cart['product']['image'] }}" alt="{{ $cart['product']['name'] }}">
                                         <div>
                                             <div class="cart-item-name">{{ $cart['product']['name'] }}</div>
-                                            <div class="cart-item-price">Rs. {{ $cart['product']['price'] }}</div>
+                                            <div class="cart-item-price">{{ $cart['quantity'] }} × Rs. {{ number_format($cart['product']['price']) }}</div>
                                         </div>
                                         <a href="{{ route('shop.front.cart.remove', $id) }}" class="cart-remove">
                                             <i class="fas fa-times"></i>
                                         </a>
                                     </div>
-                                    <?php $totalPrice += $cart['product']['price']; ?>
+                                    <?php $totalPrice += $cart['product']['price'] * $cart['quantity']; ?>
                                 @endforeach
                                 <div class="cart-total">
                                     <span>Total</span>
@@ -809,7 +824,7 @@
                 <div class="row">
                     <div class="col-md-4 mb-4 mb-md-0">
                         <div class="footer-brand">{{ $shop->name }}</div>
-                        <p class="footer-about">{{ $settings->about_us }}</p>
+                        <p class="footer-about">{{ Str::limit((string) $settings->about_us, 220) }}</p>
                         <div class="footer-social">
                             @foreach ($socialLinks as $platform => $link)
                                 <a href="{{ $link['url'] }}" title="{{ $link['label'] }}" target="_blank" rel="noopener"><i class="{{ $link['icon'] }}"></i></a>
@@ -821,6 +836,10 @@
                         <ul class="footer-links">
                             <li><a href="{{ route('shop.front.home') }}">Home</a></li>
                             <li><a href="{{ route('shop.front.store') }}">Shop</a></li>
+                            <li><a href="{{ route('shop.front.offers') }}">Offers</a></li>
+                            <li><a href="{{ route('shop.front.blogs') }}">Blogs</a></li>
+                            <li><a href="{{ route('shop.front.about') }}">About Us</a></li>
+                            <li><a href="{{ route('shop.front.contact') }}">Contact Us</a></li>
                             <li><a href="{{ route('shop.front.checkout') }}">Cart</a></li>
                             @if (!auth('shop_customer')->check())
                                 <li><a href="{{ route('shop.front.login') }}">Login</a></li>

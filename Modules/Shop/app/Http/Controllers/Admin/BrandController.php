@@ -48,10 +48,15 @@ class BrandController extends Controller
 
     public function destroy(Brand $brand): RedirectResponse
     {
+        // Products must have a brand, so one that is in use can't go.
+        if ($count = $brand->products()->count()) {
+            return back()->with('error', "\"{$brand->name}\" is used by {$count} ".($count === 1 ? 'product' : 'products').'. Give them another brand first, then delete it.');
+        }
+
         if ($brand->logo) {
             Storage::disk('public')->delete($brand->logo);
         }
-        $brand->delete(); // its products keep working without a brand (brand_id set to null)
+        $brand->delete();
 
         return back()->with('success', 'Brand deleted.');
     }

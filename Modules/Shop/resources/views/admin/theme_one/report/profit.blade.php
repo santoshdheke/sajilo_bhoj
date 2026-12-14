@@ -26,7 +26,7 @@
                 <div class="d-flex justify-content-between py-2 border-bottom fw-semibold"><span>Gross profit</span><span class="money">{{ $rs($grossProfit) }}</span></div>
                 <div class="d-flex justify-content-between py-2 border-bottom"><span>– Expenses</span><span class="money">{{ $rs($expenses) }}</span></div>
                 <div class="d-flex justify-content-between py-2 fw-bold fs-5 {{ $netProfit < 0 ? 'text-danger' : 'text-success' }}"><span>Net profit</span><span class="money">{{ $rs($netProfit) }}</span></div>
-                <p class="text-muted small mb-0 mt-2">Cost of goods uses each product's current cost price.</p>
+                <p class="text-muted small mb-0 mt-2">Cost of goods uses each product's cost price at the time of the sale.</p>
             </div>
         </div>
     </div>

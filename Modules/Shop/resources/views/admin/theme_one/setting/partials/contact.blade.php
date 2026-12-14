@@ -3,7 +3,7 @@
         <div class="card-soft h-100">
             <div class="card-body">
                 <h5 class="mb-1">Contact</h5>
-                <p class="text-secondary mb-4">Shown in the store's top bar and footer.</p>
+                <p class="text-secondary mb-4">Shown in the store's top bar, footer and Contact page.</p>
                 <div class="row g-3">
                     <div class="col-12"><label class="form-label fw-semibold">Phone</label>
                         <input class="form-control" name="phone" value="{{ old('phone', $company->phone) }}" maxlength="30"></div>

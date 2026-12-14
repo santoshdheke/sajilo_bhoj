@@ -4,11 +4,13 @@ use Illuminate\Support\Facades\Route;
 use Modules\Shop\Http\Controllers\Admin\AttributeController;
 use Modules\Shop\Http\Controllers\Admin\BannerController;
 use Modules\Shop\Http\Controllers\Admin\AuthController;
+use Modules\Shop\Http\Controllers\Admin\BlogController;
 use Modules\Shop\Http\Controllers\Admin\BrandController;
 use Modules\Shop\Http\Controllers\Admin\CategoryController;
 use Modules\Shop\Http\Controllers\Admin\CustomerController;
 use Modules\Shop\Http\Controllers\Admin\DashboardController;
 use Modules\Shop\Http\Controllers\Admin\InventoryController;
+use Modules\Shop\Http\Controllers\Admin\MessageController;
 use Modules\Shop\Http\Controllers\Admin\OrderController;
 use Modules\Shop\Http\Controllers\Admin\PosController;
 use Modules\Shop\Http\Controllers\Admin\ProductController;
@@ -136,6 +138,13 @@ Route::get('special-offer', [SpecialOfferController::class, 'index'])->name('off
 Route::post('special-offer', [SpecialOfferController::class, 'store'])->name('offer.store');
 Route::put('special-offer/{specialOffer}', [SpecialOfferController::class, 'update'])->name('offer.update');
 Route::delete('special-offer/{specialOffer}', [SpecialOfferController::class, 'destroy'])->name('offer.destroy');
+
+Route::resource('blog', BlogController::class)->except(['show']);
+
+// Messages from the storefront's Contact page.
+Route::get('message', [MessageController::class, 'index'])->name('message.index');
+Route::put('message/{message}/read', [MessageController::class, 'read'])->name('message.read');
+Route::delete('message/{message}', [MessageController::class, 'destroy'])->name('message.destroy');
 
 Route::get('section', [SectionController::class, 'index'])->name('section.index');
 Route::post('section', [SectionController::class, 'store'])->name('section.store');

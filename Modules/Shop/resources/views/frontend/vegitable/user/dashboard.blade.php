@@ -101,7 +101,7 @@
                         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;border-bottom:1px solid var(--border);">
                             <div>
                                 <div style="font-size:13.5px;font-weight:700;">{{ $order->order_number_format ?? ('Order #'.$order->order_number) }}</div>
-                                <div style="font-size:12px;color:var(--muted);">{{ optional($order->created_at)->format('d M Y') }} &bull; {{ count($order->orderProduces) }} item{{ count($order->orderProduces) != 1 ? 's' : '' }}</div>
+                                <div style="font-size:12px;color:var(--muted);">{{ \Modules\Shop\Support\LocalTime::format($order->created_at, 'd M Y') }} &bull; {{ count($order->orderProduces) }} item{{ count($order->orderProduces) != 1 ? 's' : '' }}</div>
                             </div>
                             <div style="display:flex;align-items:center;gap:10px;">
                                 <span class="eh-badge" style="padding:4px 12px;font-size:12px;font-weight:700;{{ $oColor }}">{{ ucfirst($os) }}</span>

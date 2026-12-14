@@ -329,6 +329,15 @@
                     {{ number_format($product->price) }}
                 </div>
 
+                @if ($product->productPricePerOrders->isNotEmpty())
+                    <div style="font-size:13px;color:#666;margin:8px 0 14px;">
+                        <strong style="color:#1a1a1a;">Buy more, pay less:</strong>
+                        @foreach ($product->productPricePerOrders as $tier)
+                            {{ $tier->min_qty }}{{ $tier->max_qty ? '–'.$tier->max_qty : '+' }} pcs: Rs. {{ number_format((float) $tier->price) }}{{ $loop->last ? '' : ' · ' }}
+                        @endforeach
+                    </div>
+                @endif
+
                 @if($product->description)
                     <p style="font-size:14px;color:#666;line-height:1.7;margin-bottom:0">
                         {!! nl2br(e($product->description)) !!}
