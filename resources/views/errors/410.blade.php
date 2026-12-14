@@ -14,7 +14,7 @@
         // Shown when no workspace exists on this domain (see Modules\Restaurant\Http\Middleware\ResolveTenant).
         // Kept free of module partials so it renders whichever modules are enabled.
         $host    = $exception->getMessage() ?: request()->getHost();
-        $option_bkp = array_filter([
+        $options = array_filter([
             Route::has('restaurant.register.create') ? [
                 'url'   => route('restaurant.register.create'),
                 'icon'  => 'bi-cup-hot',
@@ -37,24 +37,6 @@
                 'color' => '#0b6bcb',
                 'title' => 'Create school',
                 'text'  => 'Students, teachers, classes, sections and subjects for your school.',
-            ] : null,
-        ]);
-        $options = array_filter([
-            Route::has('restaurant.register.create') ? [
-                'url'   => route('restaurant.register.create'),
-                'icon'  => 'bi-cup-hot',
-                'svg'   => '<svg class="bm" viewBox="0 0 240 150" aria-hidden="true"><g fill="none" stroke-width="7" stroke-linecap="round" style="stroke:var(--bm-soft)"><path d="M104 40c-9-11 9-15 0-27"/><path d="M122 36c-9-11 9-15 0-27"/></g><path d="M58 104a62 56 0 0 1 124 0z" style="fill:var(--bm-main)"/><path d="M78 86a42 38 0 0 1 28-26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5"/><circle cx="120" cy="47" r="9" style="fill:var(--bm-main)"/><rect x="50" y="100" width="140" height="11" rx="5.5" style="fill:var(--bm-dark)"/><path d="M176 88c10-20 30-26 50-24-8 20-28 30-50 24z" style="fill:var(--bm-main)" opacity=".85"/><path d="M182 102c14-10 32-10 46 0-14 10-32 10-46 0z" style="fill:var(--bm-soft)"/><path d="M12 136c40-22 92-28 150-16 26 6 46 2 70-8-20 22-62 30-102 24-44-6-84-6-118 0z" style="fill:var(--bm-main)"/></svg>', // restaurant logo
-                'color' => '#198754',
-                'title' => 'Create restaurant',
-                'text'  => 'Menu, tables, orders, kitchen display and an online ordering website.',
-            ] : null,
-            Route::has('shop.register.create') ? [
-                'url'   => route('shop.register.create'),
-                'icon'  => 'bi-bag-check',
-                'svg'   => '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 18l3-9h26l3 9"/><path d="M8 18c0 3 2.5 5 5.3 5s5.4-2 5.4-5c0 3 2.5 5 5.3 5s5.3-2 5.3-5c0 3 2.6 5 5.4 5S40 21 40 18"/><path d="M11 23v16h26V23"/><path d="M20 39v-9h8v9"/></svg>', // shop logo
-                'color' => '#f97316',
-                'title' => 'Create shop',
-                'text'  => 'Products, stock, billing and sales for your retail shop.',
             ] : null,
         ]);
     @endphp

@@ -5,6 +5,7 @@ namespace Modules\School\Models;
 use App\Models\Company as BaseCompany;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\School\Enums\UserRoleEnum;
 
 /**
@@ -25,6 +26,14 @@ class Company extends BaseCompany
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /**
+     * PAN, registration number, principal, established year.
+     */
+    public function profile(): HasOne
+    {
+        return $this->hasOne(SchoolProfile::class);
     }
 
     /**
