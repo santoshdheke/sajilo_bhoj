@@ -14,6 +14,9 @@ use App\Models\Domain;
  *
  * Hosts without a (verified) workspace get the 410 "create your workspace" page at "/"
  * (App\Http\Middleware\RequireWorkspace, resources/views/errors/410.blade.php).
+ *
+ * The main domain (config app.main_domain) is none of these: it runs the control panel
+ * (routes/main.php) and never resolves to a company.
  */
 class Workspace
 {
@@ -26,9 +29,34 @@ class Workspace
     /** Route names reachable while the workspace's sign-up is not finished (verify email, logout). */
     private static array $whileUnverified = [];
 
+    /** The control panel's host (config app.main_domain, from MAIN_DOMAIN), or null when it is off. */
+    public static function mainDomain(): ?string
+    {
+        $domain = config('app.main_domain');
+
+        return $domain ? strtolower($domain) : null;
+    }
+
+    /** True on the main domain: the SajiloBhoj control panel, which belongs to no company. */
+    public static function isMainDomain(?string $host = null): bool
+    {
+        $main = self::mainDomain();
+
+        if ($main === null || ($host === null && app()->runningInConsole())) {
+            return false;
+        }
+
+        return strtolower($host ?? request()->getHost()) === $main;
+    }
+
     public static function domain(?string $host = null): ?Domain
     {
         $host ??= request()->getHost();
+
+        // The main domain never resolves to a workspace, even if it was added to the domains table.
+        if (self::isMainDomain($host)) {
+            return null;
+        }
 
         if (! array_key_exists($host, self::$domains)) {
             self::$domains[$host] = Domain::with('company')->where('domain', $host)->first();
@@ -69,10 +97,10 @@ class Workspace
         return app()->runningInConsole() || self::type() === $type;
     }
 
-    /** True for a web request on a host that has no company at all (sign-up / 410 pages only). */
+    /** True for a web request on a host that has no company at all (sign-up / 410 pages only). Never the main domain. */
     public static function isUnclaimedHost(): bool
     {
-        return ! app()->runningInConsole() && self::company() === null;
+        return ! app()->runningInConsole() && ! self::isMainDomain() && self::company() === null;
     }
 
     /** @param  string[]  $routeNames  patterns, e.g. "shop.register.*" */

@@ -12,11 +12,17 @@ use Symfony\Component\HttpFoundation\Response;
  * owner never verified the email) only see the 410 "create your workspace" page at "/".
  * Any other URL is sent to "/". The sign-up pages, and the verify-email screen of an
  * unfinished sign-up, stay reachable (registered by the modules on Workspace).
+ * The main domain (control panel) is skipped.
  */
 class RequireWorkspace
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // The control panel has no workspace of its own.
+        if (Workspace::isMainDomain($request->getHost())) {
+            return $next($request);
+        }
+
         if ($request->routeIs(...Workspace::routesWithoutWorkspace())) {
             return $next($request);
         }

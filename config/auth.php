@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SuperAdmin;
 use Modules\Restaurant\Models\Customer;
 use Modules\Restaurant\Models\User;
 
@@ -49,6 +50,12 @@ return [
             'provider' => 'customers',
         ],
 
+        // SajiloBhoj team on the main domain's control panel (App\Models\SuperAdmin).
+        'main' => [
+            'driver' => 'session',
+            'provider' => 'super_admins',
+        ],
+
         // Restaurant staff on the mobile app: bearer tokens (Modules\Restaurant\Models\StaffApiToken).
         'staff_api' => [
             'driver' => 'staff-token',
@@ -82,6 +89,11 @@ return [
         'customers' => [
             'driver' => 'eloquent',
             'model' => Customer::class,
+        ],
+
+        'super_admins' => [
+            'driver' => 'eloquent',
+            'model' => SuperAdmin::class,
         ],
 
         // 'users' => [

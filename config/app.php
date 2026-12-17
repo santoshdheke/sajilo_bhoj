@@ -55,6 +55,12 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | The main domain (host name only, no scheme or port) runs the SajiloBhoj control panel,
+    | which manages every workspace. It never belongs to a company. Null turns the panel off.
+    */
+    'main_domain' => env('MAIN_DOMAIN'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

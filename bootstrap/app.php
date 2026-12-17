@@ -29,7 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Unknown URLs never reach route middleware. On a host without a workspace, send them to "/" too.
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
-            if ($request->path() === '/' || $request->expectsJson() || ! Workspace::missing($request->getHost())) {
+            if ($request->path() === '/' || $request->expectsJson() || Workspace::isMainDomain($request->getHost())
+                || ! Workspace::missing($request->getHost())) {
                 return null;
             }
 

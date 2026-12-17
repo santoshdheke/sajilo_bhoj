@@ -8,3 +8,8 @@ use Illuminate\Support\Facades\Route;
 if (Workspace::isUnclaimedHost()) {
     Route::get('/', fn () => abort(410, request()->getHost()))->name('workspace.missing');
 }
+
+// The main domain (MAIN_DOMAIN in .env) runs the SajiloBhoj control panel for every workspace.
+if ($mainDomain = Workspace::mainDomain()) {
+    Route::domain($mainDomain)->name('main.')->group(base_path('routes/main.php'));
+}
