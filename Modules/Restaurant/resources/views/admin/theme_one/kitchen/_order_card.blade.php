@@ -20,7 +20,7 @@
 <div class="kds-card"
      id="kds-{{ $order->id }}"
      data-id="{{ $order->id }}"
-     data-order="{{ htmlspecialchars($orderData, ENT_QUOTES) }}"
+     data-order="{{ $orderData }}"
      onclick="openOrder({{ $order->id }})">
 
     <div class="kds-card-strip"></div>

@@ -4,6 +4,7 @@ namespace Modules\Restaurant\Models;
 
 use Modules\Restaurant\Models\Concerns\BelongsToBranch;
 use Modules\Restaurant\Models\Concerns\BelongsToCompany;
+use Modules\Restaurant\Support\KitchenFlow;
 use Modules\Restaurant\Support\OrderNumber;
 use Modules\Restaurant\Support\OrderStatus;
 use Modules\Restaurant\Support\TableOccupancy;
@@ -61,6 +62,11 @@ class Order extends Model
             }
             if ($order->wasChanged('status') && $order->status === 'cancelled') {
                 TableOccupancy::release($order->table_id);
+            }
+
+            // The whole order moved on the kitchen board (or from the waiter app): its dishes move with it.
+            if ($order->wasChanged('status')) {
+                KitchenFlow::orderMoved($order);
             }
         });
 

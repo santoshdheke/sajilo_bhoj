@@ -2,6 +2,7 @@
 
 namespace Modules\Restaurant\Models;
 
+use Modules\Restaurant\Support\KitchenFlow;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,7 +22,7 @@ class OrderItem extends Model
 
     protected $fillable = [
         'order_id', 'menu_item_id', 'name', 'quantity', 'price', 'subtotal', 'note',
-        'status', 'cancelled_at', 'cancelled_by', 'cancel_reason',
+        'status', 'cancelled_at', 'cancelled_by', 'cancel_reason', 'kitchen_status',
     ];
 
     protected $casts = [
@@ -42,6 +43,16 @@ class OrderItem extends Model
 
         static::saving(function (OrderItem $item) {
             $item->subtotal = round($item->quantity * $item->price, 2);
+        });
+
+        // Kitchen Display: a dish added to an order already in the kitchen is a new task, and a cancelled dish
+        // may have been the one the order was waiting for.
+        static::created(fn (OrderItem $item) => KitchenFlow::dishAdded($item));
+
+        static::updated(function (OrderItem $item) {
+            if ($item->wasChanged('status') && $item->isCancelled() && $item->order) {
+                KitchenFlow::followSlowestDish($item->order);
+            }
         });
     }
 

@@ -359,6 +359,8 @@ class OrderController extends Controller
                 'subtotal'      => $i->subtotal,
                 'note'          => $i->note,
                 'status'        => $i->status,
+                // Kitchen board column of this dish once the order is accepted (null: it follows the order).
+                'kitchen_status' => $i->kitchen_status,
                 'cancel_reason' => $i->cancel_reason,
                 'cancelled_by'  => $i->canceller ? ['id' => $i->canceller->id, 'name' => $i->canceller->name] : null,
                 'cancelled_at'  => $i->cancelled_at?->toIso8601String(),

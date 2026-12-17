@@ -119,6 +119,14 @@
                    cursor:pointer; transition:.12s; flex-shrink:0; }
 .act-del:hover   { background:#dc3545; color:#fff; }
 
+/* Dish card: one dish line of an accepted order */
+.kds-dish-name   { display:flex; align-items:baseline; gap:6px; font-size:.95rem; font-weight:600; margin-top:6px; }
+.kds-dish-meta   { font-size:.72rem; color:var(--muted); margin-top:6px; }
+.kds-waiting     { font-size:.72rem; font-weight:600; color:#9a6700; background:#fffbf0;
+                   border-radius:8px; padding:4px 9px; display:inline-flex; align-items:center; gap:4px; }
+.modal-item-col  { font-size:.7rem; font-weight:600; border-radius:6px; padding:2px 7px;
+                   background:#f1f5f9; color:#475569; margin-left:auto; white-space:nowrap; }
+
 /* Add column button */
 .kds-add-col     { flex:0 0 220px; display:flex; align-items:center; justify-content:center; }
 .btn-add-col     { display:flex; flex-direction:column; align-items:center; gap:8px;
@@ -371,7 +379,7 @@
                     @endif
                 </div>
                 <div>
-                    <div style="font-size:1.45rem;font-weight:800;line-height:1;">{{ $col->orders->count() }}</div>
+                    <div style="font-size:1.45rem;font-weight:800;line-height:1;">{{ $col->orders->count() + $col->dishes->count() }}</div>
                     <div style="font-size:.76rem;color:var(--muted);">{{ $col->name }}</div>
                 </div>
             </div>
@@ -386,7 +394,7 @@
                     <i class="bi bi-list-ol" style="color:var(--primary);"></i>
                 </div>
                 <div>
-                    <div style="font-size:1.45rem;font-weight:800;line-height:1;">{{ $columns->sum(fn($c)=>$c->orders->count()) }}</div>
+                    <div style="font-size:1.45rem;font-weight:800;line-height:1;">{{ $activeOrders }}</div>
                     <div style="font-size:.76rem;color:var(--muted);">Total Active</div>
                 </div>
             </div>
@@ -415,7 +423,7 @@
                 @else <i class="bi bi-flag"></i>
                 @endif
                 {{ $col->name }}
-                <span class="kds-count">{{ $col->orders->count() }}</span>
+                <span class="kds-count">{{ $col->orders->count() + $col->dishes->count() }}</span>
             </div>
             <div class="kds-col-actions">
                 <button class="col-act-btn" title="Rename column"
@@ -432,14 +440,18 @@
         <div class="kds-body kds-column"
              data-col="{{ $col->slug }}"
              id="col-{{ $col->slug }}">
-            @forelse($col->orders as $order)
+            @foreach($col->orders as $order)
                 @include('restaurant::admin.theme_one.kitchen._order_card', ['order' => $order, 'col' => $col])
-            @empty
+            @endforeach
+            @foreach($col->dishes as $dish)
+                @include('restaurant::admin.theme_one.kitchen._dish_card', ['dish' => $dish])
+            @endforeach
+            @if($col->orders->isEmpty() && $col->dishes->isEmpty())
                 <div class="kds-empty">
                     <i class="bi bi-inbox"></i>
                     <span>No orders here</span>
                 </div>
-            @endforelse
+            @endif
         </div>
     </div>
     @endforeach
@@ -465,7 +477,8 @@ const _addOrderModal = new bootstrap.Modal(document.getElementById('addOrderModa
 
 /* ════════════ Order detail modal ════════════ */
 function openOrder(id) {
-    const card = document.getElementById('kds-' + id);
+    // An order card, or (for an accepted order) any of its dish cards.
+    const card = document.getElementById('kds-' + id) || document.querySelector(`.kds-dish[data-id="${id}"]`);
     if (!card) return;
     const d = JSON.parse(card.dataset.order);
 
@@ -494,6 +507,7 @@ function openOrder(id) {
             <div class="modal-item-qty">${item.quantity}×</div>
             <div class="modal-item-name">${kdsEsc(item.name)}</div>
             ${item.note ? `<span class="modal-item-note">${kdsEsc(item.note)}</span>` : ''}
+            ${item.column ? `<span class="modal-item-col">${kdsEsc((COLUMNS.find(c => c.slug === item.column) || {}).name || item.column)}</span>` : ''}
         </div>`).join('');
 
     // Move-to buttons (all columns except current)
@@ -543,6 +557,26 @@ function cardAction(e, id, status) {
         headers: {'Content-Type':'application/json','X-CSRF-TOKEN':CSRF},
         body: JSON.stringify({status})
     }).then(() => location.reload());
+}
+
+/* ════════════ Move one dish of an accepted order ════════════ */
+function moveDish(orderId, itemId, status) {
+    return fetch(`/admin/kitchen/orders/${orderId}/items/${itemId}/status`, {
+        method: 'PATCH',
+        headers: {'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':CSRF},
+        body: JSON.stringify({status})
+    }).then(async r => {
+        if (!r.ok) {
+            const body = await r.json().catch(() => ({}));
+            alert(body.message || 'Could not move this dish.');
+        }
+        location.reload();
+    });
+}
+function dishAction(e, orderId, itemId, status) {
+    e.stopPropagation();
+    e.currentTarget.disabled = true;
+    moveDish(orderId, itemId, status);
 }
 
 /* ════════════ Delete order ════════════ */
@@ -721,6 +755,12 @@ $(function () {
         receive: function (event, ui) {
             const newCol = $(this).data('col');
             const id     = ui.item.data('id');
+            const itemId = ui.item.data('item-id');
+            // A dish card moves only that dish; an order card moves the whole order.
+            if (itemId) {
+                moveDish(id, itemId, newCol);
+                return;
+            }
             fetch(`/admin/kitchen/orders/${id}/status`, {
                 method: 'PATCH',
                 headers: {'Content-Type':'application/json','X-CSRF-TOKEN':CSRF},

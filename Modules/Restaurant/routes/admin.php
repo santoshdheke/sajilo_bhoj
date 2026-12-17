@@ -119,6 +119,9 @@ Route::middleware('permission:kitchen.manage')->group(function () {
     Route::get('kitchen', [KitchenController::class, 'index'])->name('kitchen.index');
     Route::post('kitchen/orders', [KitchenController::class, 'store'])->name('kitchen.order.store');
     Route::patch('kitchen/orders/{order}/status', [KitchenController::class, 'updateStatus'])->name('kitchen.order.status');
+    // {item} is looked up through $order->items(), so a dish of another restaurant's order can't be moved.
+    Route::patch('kitchen/orders/{order}/items/{item}/status', [KitchenController::class, 'updateDishStatus'])
+        ->scopeBindings()->name('kitchen.dish.status');
     Route::delete('kitchen/orders/{order}', [KitchenController::class, 'destroy'])->name('kitchen.order.destroy');
     Route::post('kitchen/columns/reorder', [KitchenController::class, 'reorderColumns'])->name('kitchen.column.reorder');
     Route::post('kitchen/columns', [KitchenController::class, 'storeColumn'])->name('kitchen.column.store');
